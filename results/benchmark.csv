@@ -46,3 +46,15 @@ timestamp,agent_name,opponent_name,battle_format,n_battles,n_won,win_rate_percen
 2026-11-20 22:37:40,HeuristicPlayer,RandomPlayer,gen9randombattle,200,190,95.0,10.98,0.0549,15
 2026-11-20 22:37:47,HeuristicPlayer,MaxBasePowerPlayer,gen9randombattle,200,159,79.5,6.9,0.0345,15
 2026-11-20 22:37:53,HeuristicPlayer,SimpleHeuristicsPlayer,gen9randombattle,200,70,35.0,6.46,0.0323,15
+
+2026-11-21 13:38:45,HeuristicPlayer,RandomPlayer,gen9randombattle,200,191,95.5,10.41,0.052,15
+2026-11-21 13:38:52,HeuristicPlayer,MaxBasePowerPlayer,gen9randombattle,200,156,78.0,6.87,0.0344,15
+2026-11-21 13:38:59,HeuristicPlayer,SimpleHeuristicsPlayer,gen9randombattle,200,72,36.0,6.34,0.0317,15
+
+2026-11-21 13:59:32,HeuristicPlayer,RandomPlayer,gen9randombattle,200,194,97.0,10.22,0.0511,15
+2026-11-21 13:59:38,HeuristicPlayer,MaxBasePowerPlayer,gen9randombattle,200,157,78.5,6.44,0.0322,15
+2026-11-21 13:59:44,HeuristicPlayer,SimpleHeuristicsPlayer,gen9randombattle,200,75,37.5,6.25,0.0312,15
+
+2026-11-22 21:13:11,HeuristicPlayer,RandomPlayer,gen9randombattle,200,194,97.0,9.82,0.0491,15
+2026-11-22 21:13:17,HeuristicPlayer,MaxBasePowerPlayer,gen9randombattle,200,168,84.0,6.24,0.0312,15
+2026-11-22 21:13:23,HeuristicPlayer,SimpleHeuristicsPlayer,gen9randombattle,200,88,44.0,6.28,0.0314,15

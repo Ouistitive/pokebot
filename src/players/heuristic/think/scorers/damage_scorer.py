@@ -8,16 +8,12 @@ from players.heuristic.think.scorers.damage_calculator import calculate_damage
 from players.heuristic.utils.pokemon_role import PokemonRole
 
 
-def calculate_offensive_move_score(move: Move, active: Pokemon, opponent: Pokemon, opponent_beliefs: PokemonBeliefs, knowledge: Knowledge):
+def calculate_offensive_move_score(move: Move, active: Pokemon, opponent: Pokemon, opponent_beliefs: PokemonBeliefs):
     damage_ratio = 0.0
     score = 0.0
     
-    # Use previous damage taken by ennemy if known or else, calculate approximatively
-    if move == knowledge.previous_pokemon_move_used:
-        damage_ratio = knowledge.last_opponent_hp - opponent.current_hp_fraction
-    else:
-        damage = calculate_damage(move, active, opponent)
-        damage_ratio = damage / opponent.max_hp
+    damage = calculate_damage(move, active, opponent)
+    damage_ratio = damage / opponent.max_hp
         
     effective_damage_ratio = min(damage_ratio, opponent.current_hp_fraction)
     score = effective_damage_ratio * 100.0 + damage_ratio * 25.0
@@ -44,8 +40,9 @@ def calculate_offensive_move_score(move: Move, active: Pokemon, opponent: Pokemo
     return score
 
 
+# TODO: Do a specific scorer for self switch moves (voltswitch, uturn, flipturn...)
 def calculate_self_switch_move_score(move: Move, active: Pokemon, opponent: Pokemon, opponent_beliefs: PokemonBeliefs, opponent_team: list[PokemonBeliefs], knowledge: Knowledge) -> float:
-    score = 0.0
+    score = 70.0
     best_move, best_move_score = determine_pokemon_best_move_with_score(active, opponent)
     
     if opponent.current_hp_fraction <= 0.2:
@@ -56,12 +53,12 @@ def calculate_self_switch_move_score(move: Move, active: Pokemon, opponent: Poke
     
     damage = calculate_damage(move, active, opponent)
     if damage * 1.15 <= best_move_score:
-        score += 10.0
+        score += 15.0
     
     if opponent_beliefs.role == PokemonRole.DEFENSIVE:
         score += 10.0
     
-    return calculate_offensive_move_score(move, active, opponent, opponent_beliefs, knowledge)
+    return score
 
 
 def determine_pokemon_best_move_with_score(pokemon: Pokemon, opponent: Pokemon) -> tuple[Move, int]:
@@ -81,8 +78,8 @@ def determine_pokemon_best_move_with_score(pokemon: Pokemon, opponent: Pokemon) 
 def _calculate_move_safety_penalty(move: Move) -> float:
     penalty = 0.0
 
-    if move.accuracy is not None and move.accuracy < 100:
-        penalty += (100 - move.accuracy) * 0.4
+    if move.accuracy is not None and move.accuracy < 1.0:
+        penalty += ((1.0 - move.accuracy) * 0.4) * 100
     
     if move.recoil != 0.0:
         penalty += 8.0

@@ -1,16 +1,16 @@
 
 import logging
 
-from poke_env.battle import AbstractBattle, Move, MoveCategory, Pokemon
+from poke_env import Player
+from poke_env.battle import AbstractBattle, Move, Pokemon, SideCondition
 
 from config.translator import translate_pokemon_species
 from players.heuristic.knowledge.knowledge import Knowledge
 from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
-from players.heuristic.think.scorers.damage_calculator import calculate_damage, calculate_damage_opponent
+from players.heuristic.think.scorers.damage_calculator import calculate_damage_opponent
 from players.heuristic.think.scorers.damage_scorer import calculate_offensive_move_score, calculate_self_switch_move_score, determine_pokemon_best_move_with_score
+from players.heuristic.think.scorers.hazard_scorer import calculate_entry_hazard_score, is_entry_hazard
 from players.heuristic.think.scorers.status_scorer import calculate_boost_move_score, calculate_heal_move_score, calculate_status_move_score
-from players.heuristic.think.scorers.switch_scorer import calculate_switch_score
-from players.heuristic.utils.pokemon_role import PokemonRole
 
 logger = logging.getLogger(__name__)
 
@@ -35,6 +35,7 @@ class Deliberator:
         
         for move in moves:
             score = self._evaluate_move(
+                battle,
                 knowledge,
                 move, 
                 active_pokemon, 
@@ -54,7 +55,7 @@ class Deliberator:
         return scored_actions[0][1]["action"]
         
     
-    def _evaluate_move(self, knowledge: Knowledge, move: Move, active: Pokemon, opponent: Pokemon, opponent_beliefs: PokemonBeliefs, opponent_team: list[Pokemon]) -> float:        
+    def _evaluate_move(self, battle: AbstractBattle, knowledge: Knowledge, move: Move, active: Pokemon, opponent: Pokemon, opponent_beliefs: PokemonBeliefs, opponent_team: list[Pokemon]) -> float:        
         score = 0.0
         
         if move.base_power == 0.0:
@@ -62,15 +63,17 @@ class Deliberator:
                 score = calculate_heal_move_score(move, active, opponent)
             elif move.boosts:
                 score = calculate_boost_move_score(move, active, opponent_beliefs, opponent_team)
+            elif is_entry_hazard(move):
+                score = calculate_entry_hazard_score(move, battle)
             else:
-                
                 score = calculate_status_move_score(move, active, opponent)
 
         else:
+            # For moves like volt switch, flip turn, u turn...
             if move.self_switch:
                 score = calculate_self_switch_move_score(move, active, opponent, opponent_beliefs, opponent_team, knowledge)
             else:
-                score = calculate_offensive_move_score(move, active, opponent, opponent_beliefs, knowledge)
+                score = calculate_offensive_move_score(move, active, opponent, opponent_beliefs)
 
         accuracy = move.accuracy if move.accuracy is not None else 1.0
         # Avoid punishing too severly when it has low accuracy
@@ -85,11 +88,6 @@ class Deliberator:
         switching_cost = 20.0
         
         opponent_moves = [move for move in opponent.moves.values()]
-        
-        # If the active pokemon is stil alive, evaluate based on its types
-        if active_pokemon is not None and not active_pokemon.fainted:
-            score -= calculate_switch_score(active_pokemon, opponent)
-        score += calculate_switch_score(pokemon_switch, opponent)
         
         for move in opponent_moves:
             damage = calculate_damage_opponent(move, pokemon_switch, opponent)
@@ -120,13 +118,13 @@ class Deliberator:
 
     def _do_default_action(self, battle: AbstractBattle):
         if battle.active_pokemon is None or battle.opponent_active_pokemon is None:
-            return self.choose_random_singles_move(battle)
+            return Player.choose_random_singles_move(battle)
 
         # Forced switch with no candidate, or no legal action at all
         if battle.force_switch and not battle.available_switches:
-            return self.choose_random_singles_move(battle)
+            return Player.choose_random_singles_move(battle)
         if not battle.available_moves and not battle.available_switches:
-            return self.choose_random_singles_move(battle)
+            return Player.choose_random_singles_move(battle)
         
         return None
 

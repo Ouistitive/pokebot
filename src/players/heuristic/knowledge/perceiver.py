@@ -6,8 +6,7 @@ from poke_env.battle import AbstractBattle, Pokemon
 from config.translator import translate_pokemon_species
 from players.heuristic.knowledge.knowledge import Knowledge
 from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
-from players.heuristic.utils.pokemon_role import PokemonRole
-from players.heuristic.utils.utils import calculate_pokemon_role
+from players.heuristic.utils.pokemon_role import PokemonRole, calculate_pokemon_role
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +37,6 @@ class Perceiver:
         
         knowledge.previous_opponent_species = opponent.species
         knowledge.last_opponent_hp = opponent.current_hp_fraction
-        knowledge.previous_pokemon_move_used = active.last_move
 
 
     def _determine_role(self, opponent_pokemon: Pokemon, active_pokemon_beliefs: PokemonBeliefs):
