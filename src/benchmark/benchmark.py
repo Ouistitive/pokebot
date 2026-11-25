@@ -8,12 +8,14 @@ import random
 import sys
 import time
 
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from poke_env import MaxBasePowerPlayer, Player, RandomPlayer, SimpleHeuristicsPlayer
 
 from config.showdown_server import close_showdown_server, run_showdown_server
 from players.heuristic.heuristic import HeuristicPlayer
+from players.heuristic.think.configs.scores_config import ScoresConfig
 
 
 
@@ -71,11 +73,13 @@ async def main():
     SEED = 12345
     random.seed(SEED)
     Player.DEFAULT_CHOICE_CHANCE = 0
+    score_config = ScoresConfig()
+    score_config.set_default_config()
     
     process = run_showdown_server()
         
     await benchmark_agent(
-        HeuristicPlayer(battle_format=BATTLE_FORMAT, max_concurrent_battles=MAX_CONCURRENT_BATTLE),
+        HeuristicPlayer(score_config, battle_format=BATTLE_FORMAT, max_concurrent_battles=MAX_CONCURRENT_BATTLE),
         N_BATTLE, 
         BATTLE_FORMAT, 
         MAX_CONCURRENT_BATTLE

@@ -2,11 +2,12 @@
 import logging
 
 from poke_env import Player
-from poke_env.battle import AbstractBattle, Move, Pokemon, SideCondition
+from poke_env.battle import AbstractBattle, Move, Pokemon
 
 from config.translator import translate_pokemon_species
 from players.heuristic.knowledge.knowledge import Knowledge
 from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
+from players.heuristic.think.configs.scores_config import ScoresConfig
 from players.heuristic.think.scorers.damage_calculator import calculate_damage_opponent
 from players.heuristic.think.scorers.damage_scorer import calculate_offensive_move_score, calculate_self_switch_move_score, determine_pokemon_best_move_with_score
 from players.heuristic.think.scorers.hazard_scorer import calculate_entry_hazard_score, is_entry_hazard
@@ -16,8 +17,8 @@ logger = logging.getLogger(__name__)
 
 
 class Deliberator:
-    def __init__(self):
-        pass
+    def __init__(self, scores_config: ScoresConfig):
+        self.scores_config = scores_config
     
     def deliberate(self, battle: AbstractBattle, knowledge: Knowledge):
         action = self._do_default_action(battle)
@@ -60,13 +61,13 @@ class Deliberator:
         
         if move.base_power == 0.0:
             if move.heal > 0:
-                score = calculate_heal_move_score(move, active, opponent)
+                score = calculate_heal_move_score(move, active, opponent, self.scores_config.heal_move)
             elif move.boosts:
-                score = calculate_boost_move_score(move, active, opponent_beliefs, opponent_team)
+                score = calculate_boost_move_score(move, active, opponent_beliefs, opponent_team, self.scores_config.boost_move)
             elif is_entry_hazard(move):
-                score = calculate_entry_hazard_score(move, battle)
+                score = calculate_entry_hazard_score(move, battle, self.scores_config.hazard_move)
             else:
-                score = calculate_status_move_score(move, active, opponent)
+                score = calculate_status_move_score(move, active, opponent, self.scores_config.status_move)
 
         else:
             # For moves like volt switch, flip turn, u turn...

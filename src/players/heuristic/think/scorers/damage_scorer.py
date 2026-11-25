@@ -8,10 +8,7 @@ from players.heuristic.think.scorers.damage_calculator import calculate_damage
 from players.heuristic.utils.pokemon_role import PokemonRole
 
 
-def calculate_offensive_move_score(move: Move, active: Pokemon, opponent: Pokemon, opponent_beliefs: PokemonBeliefs):
-    damage_ratio = 0.0
-    score = 0.0
-    
+def calculate_offensive_move_score(move: Move, active: Pokemon, opponent: Pokemon, opponent_beliefs: PokemonBeliefs):    
     damage = calculate_damage(move, active, opponent)
     damage_ratio = damage / opponent.max_hp
         

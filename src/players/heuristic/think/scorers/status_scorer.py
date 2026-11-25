@@ -2,35 +2,38 @@
 from poke_env.battle import Move, Pokemon, PokemonType, Status
 
 from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
+from players.heuristic.think.configs.scores.boost_move_scores import BoostMoveScores
+from players.heuristic.think.configs.scores.heal_move_scores import HealMoveScores
+from players.heuristic.think.configs.scores.status_move_scores import StatusMoveScores
 from players.heuristic.utils.pokemon_role import PokemonRole
 
 
-def calculate_heal_move_score(move: Move, active: Pokemon, opponent: Pokemon) -> float:
+def calculate_heal_move_score(move: Move, active: Pokemon, opponent: Pokemon, scoreConfig: HealMoveScores) -> float:
     if move.heal == 0:
         return 0.0
     
-    score = 50.0
+    score = scoreConfig.HEAL_MOVE_DEFAULT_SCORE
     
     if active.current_hp_fraction <= 0.5:
-        score += 70.0 * (1.0 - active.current_hp_fraction)
+        score += scoreConfig.HEAL_MOVE_ACTIVE_HAS_BELOW_HALF_HP * (1.0 - active.current_hp_fraction)
     else:
-        score -= 30.0
+        score += scoreConfig.HEAL_MOVE_ACTIVE_HAS_ABOVE_HALF_HP
     
     if opponent.base_stats["spe"] < active.base_stats["spe"]:
-        score += 20.0
+        score += scoreConfig.HEAL_MOVE_ACTIVE_IS_QUICKER
 
     return score
 
 
-def calculate_boost_move_score(move: Move, active: Pokemon, opponent_beliefs: PokemonBeliefs, opponent_team: list[Pokemon]) -> float:
+def calculate_boost_move_score(move: Move, active: Pokemon, opponent_beliefs: PokemonBeliefs, opponent_team: list[Pokemon], scoreConfig: BoostMoveScores) -> float:
     boosts = move.boosts
     if boosts is None:
         return 0.0
     
-    score = 40.0
+    score = scoreConfig.BOOST_MOVE_DEFAULT_SCORE
     
     if opponent_beliefs.role == PokemonRole.DEFENSIVE:
-        score += 40.0
+        score += scoreConfig.BOOST_MOVE_OFFENSIVE_OPPONENT_IS_DEFENSIVE
     
     if active.current_hp_fraction < 0.4:
         score -= 50.0
@@ -40,9 +43,9 @@ def calculate_boost_move_score(move: Move, active: Pokemon, opponent_beliefs: Po
         # Avoid setup when it's still too early (i.e. opponent HP are high)
         for opponent in opponent_team:
             if opponent.current_hp_fraction <= 0.4:
-                score += 10.0
+                score += scoreConfig.BOOST_MOVE_OFFENSIVE_OPPONENT_TEAM_HAS_LOW_HP
             elif opponent.current_hp_fraction >= 0.7:
-                score -= 10.0
+                score += scoreConfig.BOOST_MOVE_OFFENSIVE_OPPONENT_TEAM_HAS_HIGH_HP
         
         setup_atk = boosts.get("atk", 0)
         setup_spa = boosts.get("spa", 0)
@@ -50,24 +53,27 @@ def calculate_boost_move_score(move: Move, active: Pokemon, opponent_beliefs: Po
         score -= (setup_atk * 10 + setup_spa * 10)
     
     if "def" in boosts or "spd" in boosts:
-        score += 10.0
+        if active.current_hp_fraction >= 0.7:
+            score += 10.0
+        else:
+            score -= 10.0
     
     return score
 
 
-def calculate_status_move_score(move: Move, active: Pokemon, opponent: Pokemon) -> float:
+def calculate_status_move_score(move: Move, active: Pokemon, opponent: Pokemon, scoreConfig: StatusMoveScores) -> float:
     if not move.status:
         return 0.0
     
-    score = 40.0
+    score = scoreConfig.STATUS_MOVE_DEFAULT_SCORE
     
     if opponent.current_hp_fraction <= 0.3:
-        score -= 20.0
+        score += scoreConfig.STATUS_MOVE_OPPONENT_LOW_HP
     elif opponent.current_hp_fraction >= 0.75:
-        score += 50.0
+        score += scoreConfig.STATUS_MOVE_OPPONENT_HIGH_HP
     
     if _can_opponent_get_status(move.status, opponent):
-        score += 30.0
+        score += scoreConfig.STATUS_MOVE_OPPONENT_NO_STATUS
     else:
         score -= 100.0
     
@@ -75,7 +81,7 @@ def calculate_status_move_score(move: Move, active: Pokemon, opponent: Pokemon) 
     if opponent.status is not None:
         score -= 100.0
     else:
-        score += 20.0
+        score += scoreConfig.STATUS_MOVE_OPPONENT_NO_STATUS
     
     return score
 

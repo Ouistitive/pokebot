@@ -7,23 +7,28 @@ from poke_env.player import BattleOrder
 
 from players.heuristic.knowledge.knowledge import Knowledge
 from players.heuristic.knowledge.perceiver import Perceiver
+from players.heuristic.think.configs.scores_config import ScoresConfig
 from players.heuristic.think.deliberator import Deliberator
 
 logger = logging.getLogger(__name__)
 
 
 class HeuristicPlayer(Player):
-    def __init__(self, *args, **kwargs):
+    def __init__(self, scores_config: ScoresConfig, *args, **kwargs):
         self.knowledge_by_battle: dict[str, Knowledge] = {}
+        self.scores_config = scores_config
         
         self.perceiver = Perceiver()
-        self.deliberator = Deliberator()
+        self.deliberator = Deliberator(self.scores_config)
         
         super().__init__(*args, **kwargs)
 
 
     def choose_move(self, battle: AbstractBattle) -> BattleOrder:
+        # At the beginning of the battle
         if battle.battle_tag not in self.knowledge_by_battle:
+            self.knowledge_by_battle[battle.battle_tag] = Knowledge()
+            
             team = [mon for mon in battle.team.values()]
             logger.debug("--- MY TEAM ---")
             for mon in team:
