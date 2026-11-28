@@ -1,5 +1,5 @@
 
-from poke_env.battle import Move, MoveCategory, Pokemon
+from poke_env.battle import Move, MoveCategory, Pokemon, PokemonType
 
 
 def calculate_damage_opponent(move: Move, pokemon: Pokemon, opponent: Pokemon) -> float:
@@ -10,12 +10,12 @@ def calculate_damage_opponent(move: Move, pokemon: Pokemon, opponent: Pokemon) -
         opponent_base_atk = opponent.base_stats.get("atk", 100)
                 
         # Exact stat value is unknown (may have EV repartition) so use a simplified def estimation
-        opponent_atk_stat_estimation = (opponent_base_atk * 2) + 5
+        opponent_atk_stat_estimation = (opponent_base_atk * 2 + 31) + 5
     else:
         opponent_base_atk = opponent.base_stats.get("spa", 100)
                         
         # Exact stat value is unknown (may have EV repartition) so use a simplified def estimation
-        opponent_atk_stat_estimation = (opponent_base_atk * 2) + 5
+        opponent_atk_stat_estimation = (opponent_base_atk * 2 + 31) + 5
 
     if move.category == MoveCategory.PHYSICAL:
         pokemon_def_stat = pokemon.stats.get("def", 100)
@@ -34,6 +34,9 @@ def calculate_damage(move: Move, pokemon: Pokemon, opponent: Pokemon) -> float:
     if move.base_power == 0:
         return 0.0
     
+    if move.type == PokemonType.GROUND and opponent.item == "airballoon":
+        return 0.0
+    
     if move.category == MoveCategory.PHYSICAL:
         atk_stat = pokemon.stats.get("atk", 100)
         atk_boost = pokemon.boosts.get("atk", 0)
@@ -49,14 +52,14 @@ def calculate_damage(move: Move, pokemon: Pokemon, opponent: Pokemon) -> float:
         def_boost = opponent.boosts.get("def", 0)
 
         # Exact stat value is unknown (may have EV repartition) so use a simplified def estimation
-        defense_stat_estimation = (opponent_base_def * 2) + 5
+        defense_stat_estimation = (opponent_base_def * 2 + 31) + 5
         opponent_def_stat_estimation = _get_effective_stat(defense_stat_estimation, def_boost)
     else:
         opponent_base_spd = opponent.base_stats.get("spd", 100)
         def_boost = opponent.boosts.get("spd", 0)
         
         # Exact stat value is unknown (may have EV repartition) so use a simplified spe. def estimation
-        defense_stat_estimation = (opponent_base_spd * 2) + 5
+        defense_stat_estimation = (opponent_base_spd * 2 + 31) + 5
         opponent_def_stat_estimation = _get_effective_stat(defense_stat_estimation, def_boost)
 
     if opponent_def_stat_estimation == 0:
@@ -66,8 +69,12 @@ def calculate_damage(move: Move, pokemon: Pokemon, opponent: Pokemon) -> float:
 
     stab = 1.5 if (pokemon.type_1 == move.type or pokemon.type_2 == move.type) else 1.0
     type_multiplier = opponent.damage_multiplier(move)
+    
+    damage = float(base_damage * stab * type_multiplier)
+    if move.id == "knockoff" and opponent.item is not None:
+        damage *= 1.5
 
-    return float(base_damage * stab * type_multiplier)
+    return damage
 
 
 def _get_effective_stat(base_stat: int, boost: int) -> int:

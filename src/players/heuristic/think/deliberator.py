@@ -7,6 +7,7 @@ from poke_env.battle import AbstractBattle, Move, Pokemon
 from config.translator import translate_pokemon_species
 from players.heuristic.knowledge.knowledge import Knowledge
 from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
+from players.heuristic.think.configs.scores.switch_scores import SwitchScores
 from players.heuristic.think.configs.scores_config import ScoresConfig
 from players.heuristic.think.scorers.damage_calculator import calculate_damage_opponent
 from players.heuristic.think.scorers.damage_scorer import calculate_offensive_move_score, calculate_self_switch_move_score, determine_pokemon_best_move_with_score
@@ -47,7 +48,7 @@ class Deliberator:
             scored_actions.append((score, {"type": "move", "action": move}))
         
         for switch_option in available_switches:
-            score = self._evaluate_switch(active_pokemon, switch_option, opponent_pokemon, opponent_beliefs)
+            score = self._evaluate_switch(active_pokemon, switch_option, opponent_pokemon, opponent_beliefs, self.scores_config.switch)
             scored_actions.append((score, {"type": "switch", "action": switch_option}))
         
         scored_actions.sort(key=lambda x: x[0], reverse=True)
@@ -65,16 +66,16 @@ class Deliberator:
             elif move.boosts:
                 score = calculate_boost_move_score(move, active, opponent_beliefs, opponent_team, self.scores_config.boost_move)
             elif is_entry_hazard(move):
-                score = calculate_entry_hazard_score(move, battle, self.scores_config.hazard_move)
+                score = calculate_entry_hazard_score(move, battle, opponent_team, self.scores_config.hazard_move)
             else:
                 score = calculate_status_move_score(move, active, opponent, self.scores_config.status_move)
 
         else:
             # For moves like volt switch, flip turn, u turn...
             if move.self_switch:
-                score = calculate_self_switch_move_score(move, active, opponent, opponent_beliefs, opponent_team, knowledge)
+                score = calculate_self_switch_move_score(move, active, opponent, opponent_beliefs, self.scores_config.self_switch_move)
             else:
-                score = calculate_offensive_move_score(move, active, opponent, opponent_beliefs)
+                score = calculate_offensive_move_score(move, active, opponent, opponent_beliefs, self.scores_config.offensive_move)
 
         accuracy = move.accuracy if move.accuracy is not None else 1.0
         # Avoid punishing too severly when it has low accuracy
@@ -84,9 +85,9 @@ class Deliberator:
         return score * accuracy * move.expected_hits
 
 
-    def _evaluate_switch(self, active_pokemon: Pokemon, pokemon_switch: Pokemon, opponent: Pokemon, opponent_beliefs: PokemonBeliefs) -> float:
-        score = 40.0
-        switching_cost = 20.0
+    def _evaluate_switch(self, active_pokemon: Pokemon, pokemon_switch: Pokemon, opponent: Pokemon, opponent_beliefs: PokemonBeliefs, scoreConfig: SwitchScores) -> float:
+        score = scoreConfig.SWITCH_DEFAULT_SCORE
+        switching_cost = scoreConfig.SWITCH_COST
         
         opponent_moves = [move for move in opponent.moves.values()]
         
@@ -94,39 +95,35 @@ class Deliberator:
             damage = calculate_damage_opponent(move, pokemon_switch, opponent)
             damage_ratio = damage / pokemon_switch.max_hp
             if damage_ratio <= 0.2:
-                score += 15.0
+                score += scoreConfig.SWITCH_SWITCHED_CAN_TANK_EASILY
             else:
-                score -= 15.0
+                score += scoreConfig.SWITCH_SWITCHED_CANNOT_TANK_EASILY
 
         if opponent.current_hp_fraction <= 0.2:
-            score -= 30.0
+            score += scoreConfig.SWITCH_OPPONENT_LOW_HP
 
         best_active_move = determine_pokemon_best_move_with_score(active_pokemon, opponent)
         best_switch_move = determine_pokemon_best_move_with_score(pokemon_switch, opponent)     
         
         if best_switch_move[1] > best_active_move[1] + switching_cost:
-            score += 40.0
+            score += scoreConfig.SWITCH_SWITCH_HAS_BETTER_MOVE
         else:
-            score -= 60.0
+            score += scoreConfig.SWITCH_SWITCH_HAS_NOT_BETTER_MOVE
         
         if active_pokemon is not None and not active_pokemon.fainted:
             total_boosts = sum(active_pokemon.boosts.values()) if active_pokemon.boosts else 0
             if total_boosts > 0:
-                score -= (total_boosts * 15.0)
+                score -= total_boosts * 15.0
         
         return score
 
 
     def _do_default_action(self, battle: AbstractBattle):
-        if battle.active_pokemon is None or battle.opponent_active_pokemon is None:
-            return Player.choose_random_singles_move(battle)
-
-        # Forced switch with no candidate, or no legal action at all
-        if battle.force_switch and not battle.available_switches:
-            return Player.choose_random_singles_move(battle)
         if not battle.available_moves and not battle.available_switches:
             return Player.choose_random_singles_move(battle)
-        
+        if battle.opponent_active_pokemon is None:
+            return Player.choose_random_singles_move(battle)
+
         return None
 
 

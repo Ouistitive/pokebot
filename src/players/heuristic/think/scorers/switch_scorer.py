@@ -1,19 +1,17 @@
-MULTIPLIER_SCORES = {
-    0.0: 30,   # Immunité (bonus maximum, optionnel mais recommandé)
-    0.25: 20,  # Double résistance (très efficace pour switch)
-    0.5: 10,   # Résistance simple
-    1.0: 0,    # Neutre
-    2.0: -10,  # Faiblesse simple
-    4.0: -20   # Double faiblesse (très risqué)
-}
 
-def calculate_switch_score(pokemon_switch, opponent):
-    mult_1 = opponent.damage_multiplier(pokemon_switch.type_1)
-    
-    if hasattr(pokemon_switch, 'type_2') and pokemon_switch.type_2 and pokemon_switch.type_2 != pokemon_switch.type_1:
-        mult_2 = opponent.damage_multiplier(pokemon_switch.type_2)
-        total_multiplier = mult_1 * mult_2
+from poke_env.battle import Pokemon
+
+
+def estimate_matchup(active: Pokemon, opponent: Pokemon):
+    active_best_stab = max(opponent.damage_multiplier(t) for t in active.types if t)
+    oppnent_best_stab = max(active.damage_multiplier(t) for t in opponent.types if t)
+
+    score = active_best_stab - oppnent_best_stab
+
+    if active.base_stats["spe"] > opponent.base_stats["spe"]:
+        score += 0.1
     else:
-        total_multiplier = mult_1
+        score -= 0.1
 
-    return MULTIPLIER_SCORES.get(total_multiplier, 0)
+    score += 0.4 * (active.current_hp_fraction - opponent.current_hp_fraction)
+    return score

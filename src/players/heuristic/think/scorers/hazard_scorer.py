@@ -1,5 +1,5 @@
 
-from poke_env.battle import Battle, Move, SideCondition
+from poke_env.battle import Battle, Move, Pokemon, SideCondition
 
 from players.heuristic.think.configs.scores.hazard_move_scores import HazardMoveScores
 
@@ -10,12 +10,21 @@ def is_entry_hazard(move: Move) -> bool:
     return move.side_condition in entry_hazard
 
 
-def calculate_entry_hazard_score(move: Move, battle: Battle, scoreConfig: HazardMoveScores) -> float:
+def calculate_entry_hazard_score(move: Move, battle: Battle, opponent_team: list[Pokemon], scoreConfig: HazardMoveScores) -> float:
     if not is_entry_hazard(move):
         return 0.0
     
     score = scoreConfig.HAZARD_MOVE_DEFAULT_SCORE
     opponent_side_conditions = battle.opponent_side_conditions
+    
+    for opponent in opponent_team:
+        if opponent.fainted:
+            continue
+        
+        score += scoreConfig.HAZARD_MOVE_PER_OPPONENT_ALIVE
+        if opponent.current_hp_fraction > 0.4:
+            score += scoreConfig.HAZARD_MOVE_PER_OPPONENT_LOW_HP
+
     
     if move.side_condition in (SideCondition.STEALTH_ROCK, SideCondition.STICKY_WEB):
         if move.side_condition in opponent_side_conditions:

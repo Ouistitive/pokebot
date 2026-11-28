@@ -36,7 +36,7 @@ def calculate_boost_move_score(move: Move, active: Pokemon, opponent_beliefs: Po
         score += scoreConfig.BOOST_MOVE_OFFENSIVE_OPPONENT_IS_DEFENSIVE
     
     if active.current_hp_fraction < 0.4:
-        score -= 50.0
+        score += scoreConfig.BOOST_MOVE_ACTIVE_HAS_LOW_HP
     
     # If the boost is offensive (e.g. dragon dance, calm mind, sword dance...)
     if "atk" in boosts or "spa" in boosts:
@@ -54,9 +54,9 @@ def calculate_boost_move_score(move: Move, active: Pokemon, opponent_beliefs: Po
     
     if "def" in boosts or "spd" in boosts:
         if active.current_hp_fraction >= 0.7:
-            score += 10.0
+            score += scoreConfig.BOOST_MOVE_DEFENSIVE_ACTIVE_HAS_HIGH_HP
         else:
-            score -= 10.0
+            score += scoreConfig.BOOST_MOVE_DEFENSIVE_ACTIVE_HAS_LOW_HP
     
     return score
 
