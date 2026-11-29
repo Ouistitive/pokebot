@@ -40,6 +40,9 @@ async def benchmark_agent(player: Player, N_BATTLE: int, BATTLE_FORMAT: str, MAX
             writer.writerow([])
             
         results = await evaluate(player, opponent_players, N_BATTLE, BATTLE_FORMAT)
+
+        for opponent in opponent_players:
+            await opponent.ps_client.stop_listening()
             
         csv_file = "results/benchmark.csv"
         file_exists = Path(csv_file).exists()

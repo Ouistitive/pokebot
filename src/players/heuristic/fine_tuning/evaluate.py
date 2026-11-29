@@ -37,7 +37,7 @@ async def evaluate(evaluated_player: Player, opponent_players: list[Player], N_B
         agent_name = evaluated_player.__class__.__name__
         opponent_name = opponent.__class__.__name__
         
-        print(f"[{agent_name} vs {opponent_name}] Gagné: {n_won}/{N_BATTLE} ({win_rate}%) en {elapsed_time:.2f}s")
+        print(f"[{agent_name} vs {opponent_name}] Won: {n_won}/{N_BATTLE} ({win_rate}%) in {elapsed_time:.2f}s")
         
         results.append(EvaluationResult(
             timestamp=datetime.now().strftime("%Y-%m-%S %H:%M:%S"),
@@ -51,7 +51,4 @@ async def evaluate(evaluated_player: Player, opponent_players: list[Player], N_B
             time_per_battle_sec=round(elapsed_time / N_BATTLE, 4),
         ))
     
-        await opponent.ps_client.stop_listening()
-
-        
     return results
