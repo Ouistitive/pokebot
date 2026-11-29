@@ -1,0 +1,15 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+
+out/
+out.txt
+results/
+*.log
+pokemon_showdown.log
+
+vendor/pokemon-showdown/node_modules/
+vendor/pokemon-showdown/logs/
+vendor/pokemon-showdown/config/*.sqlite
