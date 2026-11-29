@@ -1,18 +1,13 @@
-
-
-import asyncio
 from pathlib import Path
-import random
 
 from poke_env import MaxBasePowerPlayer, Player, RandomPlayer, SimpleHeuristicsPlayer
 
 from players.heuristic.fine_tuning.config import GeneticAlgorithmConfig
 from players.heuristic.fine_tuning.genome import Genome, generate_base_genomes, generate_next_generation
 from players.heuristic.fine_tuning.save import save_generation_history
-from src.config.showdown_server import close_showdown_server, run_showdown_server
-from src.players.heuristic.fine_tuning.evaluate import EvaluationResult, evaluate
-from src.players.heuristic.heuristic import HeuristicPlayer
-from src.players.heuristic.think.configs.scores_config import rebuild_config
+from players.heuristic.fine_tuning.evaluate import EvaluationResult, evaluate
+from players.heuristic.heuristic import HeuristicPlayer
+from players.heuristic.think.configs.scores_config import rebuild_config
 
 
 def calculate_winrate(results: list[EvaluationResult]) -> float:
@@ -66,30 +61,7 @@ async def fine_tune_scores(N_BATTLE: int, BATTLE_FORMAT: str, MAX_CONCURRENT_BAT
             print("ranked_winrate", ranked_winrate)
             print("best_winrate_each_generation", best_winrate_each_generation)
             genomes = generate_next_generation(ranked_genomes)
+
     finally:
         for opponent in opponent_players:
             await opponent.ps_client.stop_listening()
-
-
-async def main():
-    N_BATTLE = GeneticAlgorithmConfig.n_battle
-    BATTLE_FORMAT = "gen9randombattle"
-    MAX_CONCURRENT_BATTLE = GeneticAlgorithmConfig.max_concurrent_battle
-    SEED = 12345
-    random.seed(SEED)
-    Player.DEFAULT_CHOICE_CHANCE = 0
-    
-    process = run_showdown_server()
-        
-    try:
-        await fine_tune_scores(
-            N_BATTLE, 
-            BATTLE_FORMAT, 
-            MAX_CONCURRENT_BATTLE
-        )
-    finally:
-        close_showdown_server(process)
-
-
-if __name__ == "__main__":
-    asyncio.run(main())

@@ -42,8 +42,10 @@ def save_generation_history(
         **summary_entry,
         "ranked_genomes": ranked_genomes,
     }
+
     checkpoint_path = output_dir / "latest_checkpoint.json"
     tmp_path = output_dir / "latest_checkpoint.json.tmp"
     with tmp_path.open("w", encoding="utf-8") as f:
         json.dump(checkpoint_payload, f, indent=2)
+
     os.replace(tmp_path, checkpoint_path)
