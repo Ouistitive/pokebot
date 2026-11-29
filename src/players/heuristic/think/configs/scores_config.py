@@ -1,4 +1,6 @@
 
+import json
+from pathlib import Path
 import random
 
 from players.heuristic.think.configs.scores.boost_move_scores import BoostMoveScores
@@ -71,6 +73,20 @@ class ScoresConfig:
                 genes.append((sec_name, attr, float(val)))
 
         return genes
+
+
+def read_scores_config_file():
+    CONFIG_PATH = Path("src/players/heuristic/think/configs/scores_config.json")
+    with CONFIG_PATH.open(encoding="utf-8") as f:
+        data = json.load(f)
+
+    genes = [
+        (section, name, float(value))
+        for section, scores in data.items()
+        for name, value in scores.items()
+    ]
+
+    return rebuild_config(genes)
 
 
 def rebuild_config(genes: list[tuple[str, str, float]]) -> ScoresConfig:

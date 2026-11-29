@@ -2,6 +2,7 @@
 import copy
 import random
 
+from players.heuristic.fine_tuning.config import GeneticAlgorithmConfig
 from players.heuristic.think.configs.scores_config import ScoresConfig, rebuild_config
 
 Genome = list[tuple[str, str, float]]
@@ -11,52 +12,69 @@ def generate_base_genomes() -> list[Genome]:
     base_config = ScoresConfig()
     base_config.set_default_config()
     genomes = [base_config.flatten_config()]
+    
+    total = GeneticAlgorithmConfig.total_genomes - GeneticAlgorithmConfig.immigrants_part - 1
 
-    for _ in range(8):
-        cfg = copy.deepcopy(base_config)
-        cfg.mutate_scores(delta=50.0)
-        genomes.append(cfg.flatten_config())
-
-    for _ in range(2):
-        cfg = ScoresConfig()
-        cfg.mutate_scores(min_val=-100.0, max_val=100.0, uniform=True)
-        genomes.append(cfg.flatten_config())
+    for _ in range(total):
+        config = copy.deepcopy(base_config)
+        config.mutate_scores(delta=50.0)
+        genomes.append(config.flatten_config())
+        
+    genomes.extend(generate_immigrant_genomes(GeneticAlgorithmConfig.immigrants_part))
 
     return genomes
 
 
 def generate_next_generation(previous_generation: list[Genome]) -> list[Genome]:
-    base_config = ScoresConfig()
-    base_config.set_default_config()
-    genomes = [base_config.flatten_config()]
+    elites = previous_generation[:GeneticAlgorithmConfig.elitist_genomes]
+    others = previous_generation[GeneticAlgorithmConfig.elitist_genomes:]
+    genomes: list[Genome] = list(elites)
 
-    for _ in range(4):
-        mutated = previous_generation[random.randint(0, len(previous_generation) - 1)]
-        config = rebuild_config(mutated)
-        config.mutate_scores(delta=20.0)
-        genomes.append(config.flatten_config())
+    if elites:
+        for _ in range(GeneticAlgorithmConfig.mutation_from_elits):
+            mutated = random.choice(elites)
+            config = rebuild_config(mutated)
+            config.mutate_scores(delta=GeneticAlgorithmConfig.mutation_delta)
+            genomes.append(config.flatten_config())
 
-    for _ in range(4):
-        parent_1, parent_2 = random.sample(previous_generation, 2)
+    if others:
+        for _ in range(GeneticAlgorithmConfig.mutation_from_others):
+            mutated = random.choice(others)
+            config = rebuild_config(mutated)
+            config.mutate_scores(delta=GeneticAlgorithmConfig.mutation_delta)
+            genomes.append(config.flatten_config())
+
+    crossover_pool = elites if len(elites) >= 2 else previous_generation
+    for _ in range(GeneticAlgorithmConfig.crossover_from_elits):
+        parent_1, parent_2 = random.sample(crossover_pool, 2)
         config_1 = rebuild_config(parent_1)
         config_2 = rebuild_config(parent_2)
-        config = average_configs(config_1, config_2)
-        genomes.append(config.flatten_config())
 
-    for _ in range(2):
-        cfg = ScoresConfig()
-        cfg.mutate_scores(min_val=-100.0, max_val=100.0, uniform=True)
-        genomes.append(cfg.flatten_config())
+        child_config = crossover_configs(config_1, config_2)
+        child_config.mutate_scores(delta=10.0)
+        genomes.append(child_config.flatten_config())
 
+    genomes.extend(generate_immigrant_genomes(GeneticAlgorithmConfig.immigrants_genomes))
     return genomes
 
 
-def average_configs(cfg_a: ScoresConfig, cfg_b: ScoresConfig) -> ScoresConfig:
-    child = ScoresConfig()
+def generate_immigrant_genomes(nb: int) -> list[Genome]:
+    genomes: list[Genome] = []
+    
+    for _ in range(nb):
+        config = ScoresConfig()
+        config.mutate_scores(min_val=-100.0, max_val=100.0, uniform=True)
+        genomes.append(config.flatten_config())
+    
+    return genomes
 
-    for sec_a, sec_b, sec_child in zip(cfg_a._sections(), cfg_b._sections(), child._sections()):
-        for attr, val_a in vars(sec_a).items():
-            val_b = getattr(sec_b, attr)
-            setattr(sec_child, attr, round((val_a + val_b) / 2, 2))
+
+def crossover_configs(config_a: ScoresConfig, config_b: ScoresConfig) -> ScoresConfig:
+    child = ScoresConfig()
+    
+    for sec_a, sec_b, sec_child in zip(config_a._sections(), config_b._sections(), child._sections()):
+        chosen_sec = sec_a if random.random() < 0.5 else sec_b
+        for attribute, value in vars(chosen_sec).items():
+            setattr(sec_child, attribute, copy.deepcopy(value))
 
     return child

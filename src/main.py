@@ -8,7 +8,7 @@ from poke_env import SimpleHeuristicsPlayer
 from config.logger import set_logging
 from config.showdown_server import close_showdown_server, run_showdown_server
 from players.heuristic.heuristic import HeuristicPlayer
-from players.heuristic.think.configs.scores_config import ScoresConfig
+from players.heuristic.think.configs.scores_config import ScoresConfig, read_scores_config_file
 
 
 async def main():
@@ -20,8 +20,7 @@ async def main():
     process = run_showdown_server()
     print(f"Pokemon Showdown server is running (PID: {process.pid})")
     
-    score_config = ScoresConfig()
-    score_config.set_default_config()
+    score_config = read_scores_config_file()
     
     a = HeuristicPlayer(score_config, battle_format="gen9randombattle", max_concurrent_battles=10)
     b = SimpleHeuristicsPlayer(battle_format="gen9randombattle", max_concurrent_battles=10)

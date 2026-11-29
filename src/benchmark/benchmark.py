@@ -11,7 +11,7 @@ from src.config.showdown_server import close_showdown_server, run_showdown_serve
 
 from src.players.heuristic.fine_tuning.evaluate import evaluate
 from src.players.heuristic.heuristic import HeuristicPlayer
-from src.players.heuristic.think.configs.scores_config import ScoresConfig
+from src.players.heuristic.think.configs.scores_config import ScoresConfig, read_scores_config_file
 
 from dataclasses import asdict
 
@@ -63,8 +63,7 @@ async def main():
     SEED = 12345
     random.seed(SEED)
     Player.DEFAULT_CHOICE_CHANCE = 0
-    score_config = ScoresConfig()
-    score_config.set_default_config()
+    score_config = read_scores_config_file()
     
     process = run_showdown_server()
         
