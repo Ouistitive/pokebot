@@ -30,29 +30,36 @@ class HeuristicPlayer(Player):
     
 
     def choose_move(self, battle: AbstractBattle) -> BattleOrder:
-        # At the beginning of the battle
-        if battle.battle_tag not in self.knowledge_by_battle:
-            self.knowledge_by_battle[battle.battle_tag] = Knowledge()
-            
-            team = [mon for mon in battle.team.values()]
-            logger.debug("--- MY TEAM ---")
-            for mon in team:
-                display = f"{mon.species} ["
-                for move in mon.moves.keys():
-                    display += " " + move
+        try:
+            # At the beginning of the battle
+            if battle.battle_tag not in self.knowledge_by_battle:
+                self.knowledge_by_battle[battle.battle_tag] = Knowledge()
+                
+                team = [mon for mon in battle.team.values()]
+                logger.debug("--- MY TEAM ---")
+                for mon in team:
+                    display = f"{mon.species} ["
+                    for move in mon.moves.keys():
+                        display += " " + move
+                        
+                    display += f" ] ({mon.item})"
+                    logger.debug(display)
                     
-                display += f" ] ({mon.item})"
-                logger.debug(display)
-                
-            logger.debug("--- ------- ---")
+                logger.debug("--- ------- ---")
 
-        knowledge = self.knowledge_by_battle.setdefault(battle.battle_tag, Knowledge())
+            knowledge = self.knowledge_by_battle.setdefault(battle.battle_tag, Knowledge())
+            self.perceiver.update(battle, knowledge)
+                    
+            action = self.deliberator.deliberate(battle, knowledge)
+            return self.create_order(action)
         
-        self.perceiver.update(battle, knowledge)
-                
-        action = self.deliberator.deliberate(battle, knowledge)
-        
-        return self.create_order(action)
+        except Exception:
+            logger.exception(
+                "choose_move crash | tag=%s turn=%s moves=%s switches=%s force_switch=%s",
+                battle.battle_tag, battle.turn,
+                battle.available_moves, battle.available_switches, battle.force_switch,
+            )
+            return self.choose_random_move(battle)
 
 
     def _battle_finished_callback(self, battle: AbstractBattle):

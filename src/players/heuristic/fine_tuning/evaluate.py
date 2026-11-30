@@ -1,4 +1,5 @@
 
+import asyncio
 from dataclasses import dataclass
 from datetime import datetime
 import time
@@ -28,7 +29,16 @@ async def evaluate(evaluated_player: Player, opponent_players: list[Player], N_B
         won_snapshot = evaluated_player.n_won_battles
         start_time = time.time()
         
-        await evaluated_player.battle_against(opponent, n_battles=N_BATTLE)
+        try:
+            await asyncio.wait_for(
+                evaluated_player.battle_against(opponent, n_battles=N_BATTLE),
+                timeout=180.0,
+            )
+            
+        except asyncio.TimeoutError:
+            print(f"[{evaluated_player.__class__.__name__} vs {opponent.__class__.__name__}] Timeout après 180s, reset des combats")
+            evaluated_player.reset_battles()
+            opponent.reset_battles()
         
         elapsed_time = time.time() - start_time
         n_won = evaluated_player.n_won_battles - won_snapshot

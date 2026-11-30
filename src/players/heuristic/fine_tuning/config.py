@@ -16,4 +16,4 @@ class GeneticAlgorithmConfig:
     immigrants_genomes: int = 10
 
     n_battle: int = 500
-    max_concurrent_battle: int = 30
+    max_concurrent_battle: int = 10
