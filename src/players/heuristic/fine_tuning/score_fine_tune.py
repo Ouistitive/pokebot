@@ -1,3 +1,4 @@
+import gc
 from pathlib import Path
 
 from poke_env import MaxBasePowerPlayer, Player, RandomPlayer, SimpleHeuristicsPlayer
@@ -31,19 +32,25 @@ async def fine_tune_scores(N_BATTLE: int, BATTLE_FORMAT: str, MAX_CONCURRENT_BAT
     genomes = generate_base_genomes()
     best_winrate_each_generation: list[float] = []
 
-    try:
+    score_config = rebuild_config(genomes[0])
+    player = HeuristicPlayer(score_config, battle_format=BATTLE_FORMAT, max_concurrent_battles=MAX_CONCURRENT_BATTLE)
+            
+    try:        
         for i in range(GeneticAlgorithmConfig.max_generations):
             win_rates = []
             print(f"-- GENERATION {i} --")
 
             for genome in genomes:
-                score_config = rebuild_config(genome)
-                player = HeuristicPlayer(score_config, battle_format=BATTLE_FORMAT, max_concurrent_battles=MAX_CONCURRENT_BATTLE)
-
+                player.update_scores_config(rebuild_config(genome))
+                
                 results = await evaluate(player, opponent_players, N_BATTLE, BATTLE_FORMAT)
-                await player.ps_client.stop_listening()
-
                 win_rates.append((genome, calculate_winrate(results)))
+                
+                player.battles.clear()
+                player.knowledge_by_battle.clear()
+                for opponent in opponent_players:
+                    opponent.battles.clear()
+                gc.collect()
 
             win_rates.sort(key=lambda item: item[1], reverse=True)
             ranked_winrate: list[float] = [winrate for _, winrate in win_rates]

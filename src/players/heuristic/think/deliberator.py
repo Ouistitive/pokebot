@@ -127,7 +127,10 @@ class Deliberator:
         return None
 
 
-    def _log_evaluated_moves(self, active: Pokemon, opponent: Pokemon, scored_actions):
+    def _log_evaluated_moves(self, active: Pokemon, opponent: Pokemon, scored_actions, is_log_needed: bool=False):
+        if not is_log_needed:
+            return
+        
         logger.debug(
             "%s (%s) VS %s (%s)",
             translate_pokemon_species(active.species),

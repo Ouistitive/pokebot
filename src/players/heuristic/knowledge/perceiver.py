@@ -20,7 +20,6 @@ class Perceiver:
         if battle.opponent_active_pokemon is None:
             return
 
-        active: Pokemon = battle.active_pokemon
         opponent: Pokemon = battle.opponent_active_pokemon
         species = opponent.species
         pokemon_beliefs = knowledge.pokemon_beliefs

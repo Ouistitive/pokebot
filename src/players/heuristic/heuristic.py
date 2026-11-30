@@ -24,6 +24,11 @@ class HeuristicPlayer(Player):
         super().__init__(*args, **kwargs)
 
 
+    def update_scores_config(self, scores_config: ScoresConfig):
+        self.scores_config = scores_config        
+        self.deliberator = Deliberator(self.scores_config)
+    
+
     def choose_move(self, battle: AbstractBattle) -> BattleOrder:
         # At the beginning of the battle
         if battle.battle_tag not in self.knowledge_by_battle:
