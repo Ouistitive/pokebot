@@ -20,12 +20,12 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 WORKDIR /app/vendor/pokemon-showdown
 COPY vendor/pokemon-showdown/package.json vendor/pokemon-showdown/package-lock.json ./
-RUN npm ci --omit=optional --ignore-scripts
+RUN npm ci --ignore-scripts
 
 WORKDIR /app
 COPY . .
 
-RUN mkdir -p out results
+RUN mkdir -p out results /app/vendor/pokemon-showdown/logs/repl
 
 EXPOSE 8000
 
