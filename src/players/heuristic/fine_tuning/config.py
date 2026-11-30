@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class GeneticAlgorithmConfig:
-    max_generations: int = 10
+    max_generations: int = 100
     total_genomes: int = 100
     base_delta: float = 50.0
     immigrants_part: int = 20
@@ -15,5 +15,5 @@ class GeneticAlgorithmConfig:
     crossover_from_elits: int = 25
     immigrants_genomes: int = 10
 
-    n_battle: int = 2
+    n_battle: int = 500
     max_concurrent_battle: int = 30
