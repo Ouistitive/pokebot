@@ -26,36 +26,48 @@ class Deliberator:
         if action is not None:
             return action
         
-        active_pokemon: Pokemon = battle.active_pokemon
-        opponent_pokemon: Pokemon = battle.opponent_active_pokemon
-        opponent_beliefs: PokemonBeliefs = knowledge.pokemon_beliefs[opponent_pokemon.species]
-        
-        moves = [move for move in battle.available_moves]
-        available_switches: list[Pokemon] = battle.available_switches
+        try:
+            active_pokemon: Pokemon = battle.active_pokemon
+            opponent_pokemon: Pokemon = battle.opponent_active_pokemon
+            if active_pokemon is None or opponent_pokemon is None:
+                return Player.choose_random_singles_move(battle)
+            
+            opponent_beliefs: PokemonBeliefs = knowledge.pokemon_beliefs[opponent_pokemon.species]
+            if opponent_beliefs is None:
+                return Player.choose_random_singles_move(battle)
+            
+            moves = [move for move in battle.available_moves]
+            available_switches: list[Pokemon] = battle.available_switches
 
-        scored_actions = []
+            scored_actions = []
+            
+            for move in moves:
+                score = self._evaluate_move(
+                    battle,
+                    knowledge,
+                    move, 
+                    active_pokemon, 
+                    opponent_pokemon, 
+                    opponent_beliefs, 
+                    [mon for mon in battle.opponent_team.values()]
+                )
+                scored_actions.append((score, {"type": "move", "action": move}))
+            
+            for switch_option in available_switches:
+                score = self._evaluate_switch(active_pokemon, switch_option, opponent_pokemon, opponent_beliefs, self.scores_config.switch)
+                scored_actions.append((score, {"type": "switch", "action": switch_option}))
+                
+            if not scored_actions:
+                return Player.choose_random_singles_move(battle)
+            
+            scored_actions.sort(key=lambda x: x[0], reverse=True)
+            self._log_evaluated_moves(active_pokemon, opponent_pokemon, scored_actions)
+            
+            return scored_actions[0][1]["action"]
         
-        for move in moves:
-            score = self._evaluate_move(
-                battle,
-                knowledge,
-                move, 
-                active_pokemon, 
-                opponent_pokemon, 
-                opponent_beliefs, 
-                [mon for mon in battle.opponent_team.values()]
-            )
-            scored_actions.append((score, {"type": "move", "action": move}))
-        
-        for switch_option in available_switches:
-            score = self._evaluate_switch(active_pokemon, switch_option, opponent_pokemon, opponent_beliefs, self.scores_config.switch)
-            scored_actions.append((score, {"type": "switch", "action": switch_option}))
-        
-        scored_actions.sort(key=lambda x: x[0], reverse=True)
-        self._log_evaluated_moves(active_pokemon, opponent_pokemon, scored_actions)
-        
-        return scored_actions[0][1]["action"]
-        
+        except Exception as exc:
+            logger.warning("Fallback to random move after deliberation error: %s", exc)
+            return Player.choose_random_singles_move(battle)
     
     def _evaluate_move(self, battle: AbstractBattle, knowledge: Knowledge, move: Move, active: Pokemon, opponent: Pokemon, opponent_beliefs: PokemonBeliefs, opponent_team: list[Pokemon]) -> float:        
         score = 0.0

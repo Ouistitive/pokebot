@@ -70,5 +70,6 @@ async def fine_tune_scores(N_BATTLE: int, BATTLE_FORMAT: str, MAX_CONCURRENT_BAT
             genomes = generate_next_generation(ranked_genomes)
 
     finally:
+        await player.ps_client.stop_listening()
         for opponent in opponent_players:
             await opponent.ps_client.stop_listening()
