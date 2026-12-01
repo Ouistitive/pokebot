@@ -30,7 +30,9 @@ class HeuristicPlayer(Player):
 
 
     def choose_move(self, battle: AbstractBattle) -> BattleOrder:
-        self._do_safety_actions(battle)
+        safety_order = self._safety_order(battle)
+        if safety_order is not None:
+            return safety_order
         
         try:
             # At the beginning of the battle
@@ -65,18 +67,28 @@ class HeuristicPlayer(Player):
 
 
     def _battle_finished_callback(self, battle: AbstractBattle):
-        knowledge = self.knowledge_by_battle.pop(battle.battle_tag, None)
-        if knowledge is not None:
-            logger.info("Battle %s beliefs: %s", battle.battle_tag, knowledge.pokemon_beliefs)
-        
+        try:
+            knowledge = self.knowledge_by_battle.pop(battle.battle_tag, None)
+            if knowledge is not None:
+                logger.info("Battle %s beliefs: %s", battle.battle_tag, knowledge.pokemon_beliefs)
+                
+        except Exception:
+            logger.exception("finished_callback crash | tag=%s", battle.battle_tag)
         return super()._battle_finished_callback(battle)
     
     
-    def _do_safety_actions(self, battle: AbstractBattle):
+    def _safety_order(self, battle: AbstractBattle):
+        if battle.turn > 300:
+            logger.warning("Forfeit long battle %s turn=%s", battle.battle_tag, battle.turn)
+            return ForfeitBattleOrder()
+
         if battle.turn > 150:
+            if battle.turn % 25 == 0:
+                logger.warning("Long battle %s turn=%s active=%s opp=%s",
+                            battle.battle_tag, battle.turn,
+                            battle.active_pokemon, battle.opponent_active_pokemon)
             if battle.available_moves:
                 best = max(battle.available_moves, key=lambda m: m.base_power)
                 return self.create_order(best)
-
-        if battle.turn > 300:
-            return ForfeitBattleOrder()
+            
+        return None

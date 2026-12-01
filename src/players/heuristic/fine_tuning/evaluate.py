@@ -22,6 +22,37 @@ class EvaluationResult:
     seed: int = 0
 
 
+async def _abort_unfinished(players, logger_fn=print) -> bool:
+    """Forfait les combats en cours, retourne True si tout est propre."""
+    for p in players:
+        for tag, b in list(p.battles.items()):
+            if not b.finished:
+                logger_fn(f"STUCK {p.__class__.__name__} {tag} turn={b.turn} "
+                          f"won={b.won} lost={b.lost} "
+                          f"active={b.active_pokemon} opp={b.opponent_active_pokemon} "
+                          f"moves={b.available_moves} switches={b.available_switches} "
+                          f"force_switch={b.force_switch}")
+                try:
+                    await p.ps_client.send_message("/forfeit", room=tag)
+                except Exception as exc:
+                    logger_fn(f"forfeit failed {tag}: {exc!r}")
+
+    # laisse le temps aux messages de fin d'arriver
+    for _ in range(20):
+        if all(b.finished for p in players for b in p.battles.values()):
+            break
+        await asyncio.sleep(0.5)
+
+    clean = True
+    for p in players:
+        try:
+            p.reset_battles()
+        except Exception as exc:
+            print(f"Reset failed for {p.__class__.__name__}: {exc!r}")
+            clean = False
+    return clean
+
+
 async def evaluate(evaluated_player: Player, opponent_players: list[Player], N_BATTLE: int, BATTLE_FORMAT: str) -> list[EvaluationResult]:
     results: list[EvaluationResult] = []
 
@@ -39,11 +70,9 @@ async def evaluate(evaluated_player: Player, opponent_players: list[Player], N_B
         except asyncio.TimeoutError:
             timed_out = True
             print(f"[{evaluated_player.__class__.__name__} vs {opponent.__class__.__name__}] Timeout after 180s")
-            for p in (evaluated_player, opponent):
-                try:
-                    p.reset_battles()
-                except OSError as exc:
-                    print(f"Reset ignored for: {p.__class__.__name__}: {exc}")
+            clean = await _abort_unfinished((evaluated_player, opponent))
+            if not clean:
+                raise RuntimeError("Players left in a dirty state after timeout, recreate them")
 
         elapsed_time = time.time() - start_time
         n_won = evaluated_player.n_won_battles - won_snapshot
