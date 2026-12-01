@@ -3,7 +3,7 @@ import logging
 
 from poke_env import Player
 from poke_env.battle import AbstractBattle
-from poke_env.player import BattleOrder
+from poke_env.player import BattleOrder, ForfeitBattleOrder
 
 from players.heuristic.knowledge.knowledge import Knowledge
 from players.heuristic.knowledge.perceiver import Perceiver
@@ -27,9 +27,11 @@ class HeuristicPlayer(Player):
     def update_scores_config(self, scores_config: ScoresConfig):
         self.scores_config = scores_config        
         self.deliberator = Deliberator(self.scores_config)
-    
+
 
     def choose_move(self, battle: AbstractBattle) -> BattleOrder:
+        self._do_safety_actions()
+        
         try:
             # At the beginning of the battle
             if battle.battle_tag not in self.knowledge_by_battle:
@@ -68,3 +70,13 @@ class HeuristicPlayer(Player):
             logger.info("Battle %s beliefs: %s", battle.battle_tag, knowledge.pokemon_beliefs)
         
         return super()._battle_finished_callback(battle)
+    
+    
+    def _do_safety_actions(self, battle: AbstractBattle):
+        if battle.turn > 150:
+            if battle.available_moves:
+                best = max(battle.available_moves, key=lambda m: m.base_power)
+                return self.create_order(best)
+
+        if battle.turn > 300:
+            return ForfeitBattleOrder()
