@@ -30,7 +30,7 @@ class HeuristicPlayer(Player):
 
 
     def choose_move(self, battle: AbstractBattle) -> BattleOrder:
-        self._do_safety_actions()
+        self._do_safety_actions(battle)
         
         try:
             # At the beginning of the battle
