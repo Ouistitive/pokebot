@@ -3,14 +3,13 @@ import copy
 import random
 
 from players.heuristic.fine_tuning.config import GeneticAlgorithmConfig
-from players.heuristic.think.configs.scores_config import ScoresConfig, rebuild_config
+from players.heuristic.think.configs.scores_config import ScoresConfig, default_scores_config, rebuild_config
 
 Genome = list[tuple[str, str, float]]
 
 
 def generate_base_genomes() -> list[Genome]:
-    base_config = ScoresConfig()
-    base_config.set_default_config()
+    base_config = default_scores_config()
     genomes = [base_config.flatten_config()]
     
     total = GeneticAlgorithmConfig.total_genomes - GeneticAlgorithmConfig.immigrants_part - 1

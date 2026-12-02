@@ -1,3 +1,5 @@
+from players.heuristic.think.configs.scores.defaults import apply_section_defaults
+
 
 class OffensiveMoveScores:
     def __init__(self):
@@ -10,11 +12,5 @@ class OffensiveMoveScores:
         self.OFFENSIVE_MOVE_OPPONENT_IS_OFFENSIVE_LOW_DAMAGE_RATIO = -0.0
 
     
-    def set_default_config(self):
-        self.OFFENSIVE_MOVE_ACTIVE_IS_QUICKER = 15.0
-        self.OFFENSIVE_MOVE_ACTIVE_IS_SLOWER = -15.0
-        self.OFFENSIVE_MOVE_KILL_CONFIRM = 110.0
-        self.OFFENSIVE_MOVE_KILL_CONFIRM_PRIORITY = 40.0
-        self.OFFENSIVE_MOVE_OPPONENT_IS_DEFENSIVE_LOW_DAMAGE_RATIO = -30.0
-        self.OFFENSIVE_MOVE_OPPONENT_IS_BULKY_LOW_DAMAGE_RATIO = -20.0
-        self.OFFENSIVE_MOVE_OPPONENT_IS_OFFENSIVE_LOW_DAMAGE_RATIO = -20.0
+    def apply_default_config(self):
+        apply_section_defaults(self, "offensive_move")

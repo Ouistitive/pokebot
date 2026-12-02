@@ -1,3 +1,4 @@
+from players.heuristic.think.configs.scores.defaults import apply_section_defaults
 
 
 class HazardMoveScores:
@@ -12,13 +13,5 @@ class HazardMoveScores:
         self.HAZARD_MOVE_SPIKE_1 = 0.0
         self.HAZARD_MOVE_SPIKE_2 = 0.0
     
-    def set_default_config(self):        
-        self.HAZARD_MOVE_DEFAULT_SCORE = 30.0
-        self.HAZARD_MOVE_PER_OPPONENT_ALIVE = 10.0
-        self.HAZARD_MOVE_PER_OPPONENT_LOW_HP = 10.0
-        self.HAZARD_MOVE_ONE_LEVEL = 70.0
-        self.HAZARD_MOVE_TOXIK_SPIKE_0 = 50.0
-        self.HAZARD_MOVE_TOXIK_SPIKE_1 = 30.0
-        self.HAZARD_MOVE_SPIKE_0 = 60.0
-        self.HAZARD_MOVE_SPIKE_1 = 30.0
-        self.HAZARD_MOVE_SPIKE_2 = 20.0
+    def apply_default_config(self):
+        apply_section_defaults(self, "hazard_move")

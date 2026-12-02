@@ -10,6 +10,7 @@ from players.heuristic.think.configs.scores.offensive_move_scores import Offensi
 from players.heuristic.think.configs.scores.self_switch_move_scores import SelfSwitchMoveScores
 from players.heuristic.think.configs.scores.status_move_scores import StatusMoveScores
 from players.heuristic.think.configs.scores.switch_scores import SwitchScores
+from players.heuristic.think.configs.scores.defaults import load_default_scores
 
 
 class ScoresConfig:
@@ -22,15 +23,24 @@ class ScoresConfig:
         self.status_move = StatusMoveScores()
         self.switch = SwitchScores()
         
-    
-    def set_default_config(self):
-        self.boost_move.set_default_config()
-        self.hazard_move.set_default_config()
-        self.heal_move.set_default_config()
-        self.offensive_move.set_default_config()
-        self.self_switch_move.set_default_config()
-        self.status_move.set_default_config()
-        self.switch.set_default_config()
+
+    def apply_default_config(self):
+        self.boost_move.apply_default_config()
+        self.hazard_move.apply_default_config()
+        self.heal_move.apply_default_config()
+        self.offensive_move.apply_default_config()
+        self.self_switch_move.apply_default_config()
+        self.status_move.apply_default_config()
+        self.switch.apply_default_config()
+
+
+    def load_default_config(
+        self,
+        config_path: str | Path | None = None,
+        data: dict[str, dict[str, float]] | None = None,
+    ):
+        load_default_scores(config_path, data)
+        return self
 
 
     def _sections(self):
@@ -75,10 +85,20 @@ class ScoresConfig:
         return genes
 
 
+def default_scores_config() -> ScoresConfig:
+    """Build a scores config from the default values."""
+    config = ScoresConfig()
+    config.load_default_config()
+    config.apply_default_config()
+    return config
+
+
 def read_scores_config_file():
-    CONFIG_PATH = Path("src/players/heuristic/think/configs/scores_config.json")
-    with CONFIG_PATH.open(encoding="utf-8") as f:
+    config_path = Path(__file__).with_name("scores_config.json")
+    with config_path.open(encoding="utf-8") as f:
         data = json.load(f)
+
+    load_default_scores(data=data)
 
     genes = [
         (section, name, float(value))
@@ -93,4 +113,5 @@ def rebuild_config(genes: list[tuple[str, str, float]]) -> ScoresConfig:
     cfg = ScoresConfig()
     for sec_name, attr, val in genes:
         setattr(getattr(cfg, sec_name), attr, round(val, 2))
+
     return cfg
