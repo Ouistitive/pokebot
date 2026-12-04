@@ -3,7 +3,7 @@ from poke_env import Player
 from poke_env.battle import AbstractBattle, Move
 from poke_env.player import BattleOrder
 
-from players.max_damage.damage import calculate_damage
+from players.damage import calculate_damage
 
 class MaxDamagePlayer(Player):
     def __init__(self, *args, **kwargs):

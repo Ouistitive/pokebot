@@ -9,7 +9,7 @@ from players.heuristic.knowledge.knowledge import Knowledge
 from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
 from players.heuristic.think.configs.scores.switch_scores import SwitchScores
 from players.heuristic.think.configs.scores_config import ScoresConfig
-from players.heuristic.think.scorers.damage_calculator import calculate_damage_opponent
+from players.damage import calculate_damage
 from players.heuristic.think.scorers.damage_scorer import calculate_offensive_move_score, calculate_self_switch_move_score, determine_pokemon_best_move_with_score
 from players.heuristic.think.scorers.hazard_scorer import calculate_entry_hazard_score, is_entry_hazard
 from players.heuristic.think.scorers.status_scorer import calculate_boost_move_score, calculate_heal_move_score, calculate_status_move_score
@@ -104,7 +104,13 @@ class Deliberator:
         opponent_moves = [move for move in opponent.moves.values()]
         
         for move in opponent_moves:
-            damage = calculate_damage_opponent(move, pokemon_switch, opponent)
+            damage = calculate_damage(
+                move,
+                opponent,
+                pokemon_switch,
+                attacker_stats_known=False,
+                defender_stats_known=True,
+            )
             damage_ratio = damage / pokemon_switch.max_hp
             if damage_ratio <= 0.2:
                 score += scoreConfig.SWITCH_SWITCHED_CAN_TANK_EASILY

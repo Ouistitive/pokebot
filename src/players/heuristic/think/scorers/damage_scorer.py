@@ -5,7 +5,7 @@ from poke_env.battle import Move, Pokemon
 from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
 from players.heuristic.think.configs.scores.offensive_move_scores import OffensiveMoveScores
 from players.heuristic.think.configs.scores.self_switch_move_scores import SelfSwitchMoveScores
-from players.heuristic.think.scorers.damage_calculator import calculate_damage
+from players.damage import calculate_damage
 from players.heuristic.utils.pokemon_role import PokemonRole
 
 
