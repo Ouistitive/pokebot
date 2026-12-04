@@ -1,20 +1,27 @@
 
+import json
 from pathlib import Path
 import re
 
 import numpy as np
 
+from players.heuristic.stats.plotter import generation_stats, plot_best_genomes, plot_generations
 
 def resume_generations(generations: list[list[float]]):
   for idx, gen in enumerate(generations, start=1):
     arr = np.asarray(gen, dtype=float)
-    q25, med, q75, p90 = np.percentile(arr, [25, 50, 75, 90])
+    stats = generation_stats(gen)
     bas_10 = np.mean(arr < 10.0) * 100
     print(
-        f"Generation {idx:02d} | min={arr.min():5.1f}% | Q25={q25:5.1f}% | "
-        f"med={med:5.1f}% | Q75={q75:5.1f}% | P90={p90:5.1f}% | "
-        f"max={arr.max():5.1f}% | <10%={bas_10:4.1f}%"
+        f"Generation {idx:02d} | min={stats['min']:5.1f}% | Q25={stats['Q25']:5.1f}% | "
+        f"med={stats['median']:5.1f}% | Q75={stats['Q75']:5.1f}% | P90={stats['P90']:5.1f}% | "
+        f"max={stats['max']:5.1f}% | <10%={bas_10:4.1f}%"
     )
+
+
+def read_history(file_path: Path) -> list[dict]:
+    with open(file_path) as file:
+        return [json.loads(line) for line in file if line.strip()]
 
 
 def read_against_shplayer(file_path: Path) -> list[list[float]]:
@@ -47,3 +54,9 @@ def stats_against_simple_heuristics_player(file_path: Path):
     sorted_gens = [sorted(gen, reverse=True) for gen in generations]
 
     resume_generations(sorted_gens)
+    plot_generations(sorted_gens, file_path.with_suffix(".png"))
+
+    history_path = file_path.with_name("history.jsonl")
+    
+    history = read_history(history_path)
+    plot_best_genomes(history, history_path.with_suffix(".png"), displayed_generations=[0, len(history)-4, len(history)-3, len(history)-2, len(history)-1])
