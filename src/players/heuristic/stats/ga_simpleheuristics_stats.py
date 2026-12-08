@@ -5,7 +5,13 @@ import re
 
 import numpy as np
 
-from players.heuristic.stats.plotter import generation_stats, plot_best_genomes, plot_generations
+from players.heuristic.stats.plotter import (
+    generation_stats,
+    plot_best_genomes,
+    plot_generations,
+    plot_genome_evolution,
+    plot_population_progress,
+)
 
 def resume_generations(generations: list[list[float]]):
   for idx, gen in enumerate(generations, start=1):
@@ -59,4 +65,6 @@ def stats_against_simple_heuristics_player(file_path: Path):
     history_path = file_path.with_name("history.jsonl")
     
     history = read_history(history_path)
+    plot_population_progress(history, history_path.with_name("population_progress.png"))
+    plot_genome_evolution(history, history_path.with_name("genome_evolution.png"))
     plot_best_genomes(history, history_path.with_suffix(".png"), displayed_generations=[0, len(history)-4, len(history)-3, len(history)-2, len(history)-1])
