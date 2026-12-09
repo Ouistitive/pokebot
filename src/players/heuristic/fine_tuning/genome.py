@@ -11,49 +11,51 @@ Genome = list[tuple[str, str, float]]
 def generate_base_genomes() -> list[Genome]:
     base_config = default_scores_config()
     genomes = [base_config.flatten_config()]
-    
-    total = GeneticAlgorithmConfig.total_genomes - GeneticAlgorithmConfig.immigrants_part - 1
 
-    for _ in range(total):
+    n_immigrants = GeneticAlgorithmConfig.base_immigrant_count()
+    n_mutated = GeneticAlgorithmConfig.total_genomes - 1 - n_immigrants
+
+    for _ in range(n_mutated):
         config = copy.deepcopy(base_config)
-        config.mutate_scores(delta=50.0)
+        config.mutate_scores(delta=GeneticAlgorithmConfig.base_delta)
         genomes.append(config.flatten_config())
-        
-    genomes.extend(generate_immigrant_genomes(GeneticAlgorithmConfig.immigrants_part))
+
+    genomes.extend(generate_immigrant_genomes(n_immigrants))
 
     return genomes
 
 
 def generate_next_generation(previous_generation: list[Genome]) -> list[Genome]:
-    elites = previous_generation[:GeneticAlgorithmConfig.elitist_genomes]
-    others = previous_generation[GeneticAlgorithmConfig.elitist_genomes:]
+    counts = GeneticAlgorithmConfig.population_counts()
+    elites = previous_generation[:counts["elite"]]
+    others = previous_generation[counts["elite"]:]
     genomes: list[Genome] = list(elites)
 
     if elites:
-        for _ in range(GeneticAlgorithmConfig.mutation_from_elits):
+        for _ in range(counts["mutation_elite"]):
             mutated = random.choice(elites)
             config = rebuild_config(mutated)
             config.mutate_scores(delta=GeneticAlgorithmConfig.mutation_delta)
             genomes.append(config.flatten_config())
 
     if others:
-        for _ in range(GeneticAlgorithmConfig.mutation_from_others):
+        for _ in range(counts["mutation_other"]):
             mutated = random.choice(others)
             config = rebuild_config(mutated)
             config.mutate_scores(delta=GeneticAlgorithmConfig.mutation_delta)
             genomes.append(config.flatten_config())
 
     crossover_pool = elites if len(elites) >= 2 else previous_generation
-    for _ in range(GeneticAlgorithmConfig.crossover_from_elits):
+    for _ in range(counts["crossover"]):
         parent_1, parent_2 = random.sample(crossover_pool, 2)
         config_1 = rebuild_config(parent_1)
         config_2 = rebuild_config(parent_2)
 
         child_config = crossover_configs(config_1, config_2)
-        child_config.mutate_scores(delta=10.0)
+        child_config.mutate_scores(delta=GeneticAlgorithmConfig.crossover_mutation_delta)
         genomes.append(child_config.flatten_config())
 
-    genomes.extend(generate_immigrant_genomes(GeneticAlgorithmConfig.immigrants_genomes))
+    genomes.extend(generate_immigrant_genomes(counts["immigrant"]))
     return genomes
 
 
