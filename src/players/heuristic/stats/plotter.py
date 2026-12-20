@@ -36,7 +36,7 @@ def plot_generations(generations: list[list[float]], output_path: Path):
     stats = [generation_stats(gen) for gen in generations]
     x = np.arange(0, len(stats))
 
-    fig, ax = plt.subplots(figsize=(10, 6))
+    fig, ax = plt.subplots(figsize=(20, 6))
     for name in STAT_NAMES:
         y = [generation_stat[name] for generation_stat in stats]
         ax.plot(x, y, marker="o", label=name)

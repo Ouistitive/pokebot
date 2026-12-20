@@ -52,7 +52,7 @@ def read_against_shplayer(file_path: Path) -> list[list[float]]:
             i += 1
     
     # Remove first list (it is empty) and remove last one (not complete)
-    return generations[1:-2]
+    return generations[1:]
 
 
 def stats_against_simple_heuristics_player(file_path: Path):
