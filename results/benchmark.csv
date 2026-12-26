@@ -2,3 +2,4 @@ timestamp,agent_name,opponent_name,battle_format,n_repetitions,n_battles,mean_wi
 2026-12-20 20:48:34,HeuristicPlayer,RandomPlayer,gen9randombattle,40,50,98.7,"[98.23, 99.17]",3.99,0.0799
 2026-12-20 20:48:34,HeuristicPlayer,MaxBasePowerPlayer,gen9randombattle,40,50,87.8,"[86.522, 89.078]",3.51,0.0703
 2026-12-20 20:48:34,HeuristicPlayer,SimpleHeuristicsPlayer,gen9randombattle,40,50,49.45,"[47.277, 51.623]",3.45,0.069
+
