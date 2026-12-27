@@ -1,11 +1,12 @@
 import logging
 
-from poke_env.battle import AbstractBattle, Move, Pokemon
+from poke_env.battle import AbstractBattle, MoveCategory, Pokemon
 
 from config.translator import translate_pokemon_species
 from players.heuristic.knowledge.knowledge import Knowledge
 from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
 from players.heuristic.utils.pokemon_role import PokemonRole, calculate_pokemon_role
+from players.heuristic.knowledge.threat_move import ThreatMove
 
 logger = logging.getLogger(__name__)
 
@@ -72,18 +73,28 @@ class Perceiver:
     def _determine_pokemon_moves(
         self, opponent_pokemon: Pokemon, active_pokemon_beliefs: PokemonBeliefs
     ):
-        has_already_type_1 = False
-        has_already_type_2 = False
-        for move in active_pokemon_beliefs.predicted_moves:
-            if move.type == opponent_pokemon.type_1:
-                has_already_type_1 = True
-            if (
-                opponent_pokemon.type_2 is not None
-                and move.type == opponent_pokemon.type_2
-            ):
-                has_already_type_2 = True
+        predicted_types = {move.type for move in active_pokemon_beliefs.predicted_moves}
 
-        move = Move("PLACEHOLDER", 1, "PLACEHOLDER")
+        has_already_type_1 = opponent_pokemon.type_1 in predicted_types
+        has_already_type_2 = (
+            opponent_pokemon.type_2 is not None
+            and opponent_pokemon.type_2 in predicted_types
+        )
+
+        move_category = (
+            MoveCategory.PHYSICAL
+            if opponent_pokemon.base_stats["atk"] >= opponent_pokemon.base_stats["spa"]
+            else MoveCategory.SPECIAL
+        )
+
+        move = ThreatMove(
+            id="generic",
+            type=opponent_pokemon.type_1,
+            category=move_category,
+            base_power=80,
+        )
+        # if not has_already_type_1:
+        # active_pokemon_beliefs.predicted_moves[] = False
 
     def _log_pokemon_turn(
         self, knowledge: Knowledge, active: Pokemon, opponent: Pokemon
