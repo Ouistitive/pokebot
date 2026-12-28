@@ -1,5 +1,3 @@
-
-
 import random
 
 from poke_env import Player
@@ -18,11 +16,15 @@ async def run_benchmark():
     random.seed(SEED)
     Player.DEFAULT_CHOICE_CHANCE = 0
     score_config = default_scores_config()
-            
+
     await benchmark_agent(
-        HeuristicPlayer(score_config, battle_format=BATTLE_FORMAT, max_concurrent_battles=MAX_CONCURRENT_BATTLE),
+        HeuristicPlayer(
+            score_config,
+            battle_format=BATTLE_FORMAT,
+            max_concurrent_battles=MAX_CONCURRENT_BATTLE,
+        ),
         N_REPETITIONS,
-        N_BATTLE, 
-        BATTLE_FORMAT, 
-        MAX_CONCURRENT_BATTLE
+        N_BATTLE,
+        BATTLE_FORMAT,
+        MAX_CONCURRENT_BATTLE,
     )

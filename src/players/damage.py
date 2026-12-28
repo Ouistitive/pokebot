@@ -1,8 +1,10 @@
 from poke_env.battle import Move, MoveCategory, Pokemon, PokemonType
 
+from players.heuristic.knowledge.threat_move import ThreatMove
+
 
 def calculate_damage(
-    move: Move,
+    move: Move | ThreatMove,
     attacker: Pokemon,
     defender: Pokemon,
     attacker_stats_known: bool = True,
@@ -23,11 +25,14 @@ def calculate_damage(
     defense_stat = _effective_stat(defender, defense_key, defender_stats_known)
 
     base_damage = (
-        ((2 * attacker.level / 5 + 2) * move.base_power * (attack_stat / defense_stat)) / 50
+        ((2 * attacker.level / 5 + 2) * move.base_power * (attack_stat / defense_stat))
+        / 50
     ) + 2
 
-    stab = 1.5 if (attacker.type_1 == move.type or attacker.type_2 == move.type) else 1.0
-    type_multiplier = defender.damage_multiplier(move)
+    stab = (
+        1.5 if (attacker.type_1 == move.type or attacker.type_2 == move.type) else 1.0
+    )
+    type_multiplier = defender.damage_multiplier(move.type)
 
     damage = float(base_damage * stab * type_multiplier)
     if move.id == "knockoff" and defender.item is not None:

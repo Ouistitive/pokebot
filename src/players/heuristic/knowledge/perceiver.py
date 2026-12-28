@@ -1,12 +1,11 @@
 import logging
 
-from poke_env.battle import AbstractBattle, MoveCategory, Pokemon
+from poke_env.battle import AbstractBattle, Pokemon
 
 from config.translator import translate_pokemon_species
 from players.heuristic.knowledge.knowledge import Knowledge
 from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
 from players.heuristic.utils.pokemon_role import PokemonRole, calculate_pokemon_role
-from players.heuristic.knowledge.threat_move import ThreatMove
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +30,6 @@ class Perceiver:
 
         self._determine_role(opponent, opponent_pokemon_beliefs)
         self._determine_items(opponent_pokemon_beliefs)
-        self._determine_pokemon_moves(opponent, opponent_pokemon_beliefs)
         self._log_pokemon_turn(knowledge, battle.active_pokemon, opponent)
 
         knowledge.previous_opponent_species = opponent.species
@@ -69,32 +67,6 @@ class Perceiver:
                 "heavy_duty_boots": 0.60,
                 "assault_vest": 0.40,
             }
-
-    def _determine_pokemon_moves(
-        self, opponent_pokemon: Pokemon, active_pokemon_beliefs: PokemonBeliefs
-    ):
-        predicted_types = {move.type for move in active_pokemon_beliefs.predicted_moves}
-
-        has_already_type_1 = opponent_pokemon.type_1 in predicted_types
-        has_already_type_2 = (
-            opponent_pokemon.type_2 is not None
-            and opponent_pokemon.type_2 in predicted_types
-        )
-
-        move_category = (
-            MoveCategory.PHYSICAL
-            if opponent_pokemon.base_stats["atk"] >= opponent_pokemon.base_stats["spa"]
-            else MoveCategory.SPECIAL
-        )
-
-        move = ThreatMove(
-            id="generic",
-            type=opponent_pokemon.type_1,
-            category=move_category,
-            base_power=80,
-        )
-        # if not has_already_type_1:
-        # active_pokemon_beliefs.predicted_moves[] = False
 
     def _log_pokemon_turn(
         self, knowledge: Knowledge, active: Pokemon, opponent: Pokemon
