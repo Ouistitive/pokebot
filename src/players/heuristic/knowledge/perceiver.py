@@ -1,4 +1,3 @@
-
 import logging
 
 from poke_env.battle import AbstractBattle, Pokemon
@@ -15,7 +14,6 @@ class Perceiver:
     def __init__(self):
         pass
 
-    
     def update(self, battle: AbstractBattle, knowledge: Knowledge):
         if battle.opponent_active_pokemon is None:
             return
@@ -23,35 +21,35 @@ class Perceiver:
         opponent: Pokemon = battle.opponent_active_pokemon
         species = opponent.species
         pokemon_beliefs = knowledge.pokemon_beliefs
-        
+
         if not species in pokemon_beliefs:
             pokemon_beliefs[species] = PokemonBeliefs(species)
-            
+
         opponent_pokemon_beliefs = pokemon_beliefs[species]
         opponent_pokemon_beliefs.update_facts(opponent)
-        
+
         self._determine_role(opponent, opponent_pokemon_beliefs)
         self._determine_items(opponent_pokemon_beliefs)
         self._log_pokemon_turn(knowledge, battle.active_pokemon, opponent)
-        
+
         knowledge.previous_opponent_species = opponent.species
         knowledge.last_opponent_hp = opponent.current_hp_fraction
 
-
-    def _determine_role(self, opponent_pokemon: Pokemon, active_pokemon_beliefs: PokemonBeliefs):
+    def _determine_role(
+        self, opponent_pokemon: Pokemon, active_pokemon_beliefs: PokemonBeliefs
+    ):
         """
-            Try to define the pokemon's role in the team (whether its a sweeper, staller or bulky)
+        Try to define the pokemon's role in the team (whether its a sweeper, staller or bulky)
         """
         if not active_pokemon_beliefs.role is None:
             return
-        
-        active_pokemon_beliefs.role = calculate_pokemon_role(opponent_pokemon)
 
+        active_pokemon_beliefs.role = calculate_pokemon_role(opponent_pokemon)
 
     def _determine_items(self, active_pokemon_beliefs: PokemonBeliefs):
         if active_pokemon_beliefs.is_item_confirmed():
             return
-        
+
         if active_pokemon_beliefs.role == PokemonRole.DEFENSIVE:
             active_pokemon_beliefs.item_probs = {
                 "heavy_duty_boots": 0.50,
@@ -69,24 +67,44 @@ class Perceiver:
                 "heavy_duty_boots": 0.60,
                 "assault_vest": 0.40,
             }
-            
-    
-    def _log_pokemon_turn(self, knowledge: Knowledge, active: Pokemon, opponent: Pokemon):
-        if active and active.last_move:
-            logger.info("[My team] %s uses: %s", translate_pokemon_species(active.species), active.last_move.id)
-        
-        if opponent and opponent.last_move:
-            logger.info("[Opponent] %s uses: %s", translate_pokemon_species(opponent.species), opponent.last_move.id)
 
-        if knowledge.previous_opponent_species and knowledge.previous_opponent_species != opponent.species:
+    def _log_pokemon_turn(
+        self, knowledge: Knowledge, active: Pokemon, opponent: Pokemon
+    ):
+        if active and active.last_move:
+            logger.info(
+                "[My team] %s uses: %s",
+                translate_pokemon_species(active.species),
+                active.last_move.id,
+            )
+
+        if opponent and opponent.last_move:
+            logger.info(
+                "[Opponent] %s uses: %s",
+                translate_pokemon_species(opponent.species),
+                opponent.last_move.id,
+            )
+
+        if (
+            knowledge.previous_opponent_species
+            and knowledge.previous_opponent_species != opponent.species
+        ):
             logger.info(
                 "The opponent switched from %s to %s",
-                translate_pokemon_species(knowledge.previous_opponent_species), 
-                translate_pokemon_species(opponent.species)
+                translate_pokemon_species(knowledge.previous_opponent_species),
+                translate_pokemon_species(opponent.species),
             )
         else:
             hp_diff = knowledge.last_opponent_hp - opponent.current_hp_fraction
             if hp_diff > 0.001:
-                logger.info("%s took %.1f%% HP", translate_pokemon_species(opponent.species), hp_diff * 100)
+                logger.info(
+                    "%s took %.1f%% HP",
+                    translate_pokemon_species(opponent.species),
+                    hp_diff * 100,
+                )
             elif hp_diff < -0.001:
-                logger.info("%s healed %.1f%% HP", translate_pokemon_species(opponent.species), abs(hp_diff) * 100)
+                logger.info(
+                    "%s healed %.1f%% HP",
+                    translate_pokemon_species(opponent.species),
+                    abs(hp_diff) * 100,
+                )

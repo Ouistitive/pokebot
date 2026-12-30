@@ -1,17 +1,49 @@
+from poke_env.battle import AbstractBattle, Pokemon, PokemonType, SideCondition
 
-from poke_env.battle import Pokemon
+from players.damage import calculate_damage
+from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
+from players.heuristic.think.configs.scores.switch_scores import SwitchScores
 
 
-def estimate_matchup(active: Pokemon, opponent: Pokemon):
-    active_best_stab = max(opponent.damage_multiplier(t) for t in active.types if t)
-    oppnent_best_stab = max(active.damage_multiplier(t) for t in opponent.types if t)
+def calculate_matchup_score(
+    battle: AbstractBattle,
+    pokemon_switch: Pokemon,
+    opponent: Pokemon,
+    opponent_beliefs: PokemonBeliefs,
+    scoreConfig: SwitchScores,
+) -> float:
+    expected_ratio = 0.0
+    for move, prob in opponent_beliefs.threat_distribution(opponent):
+        dmg = calculate_damage(
+            move,
+            opponent,
+            pokemon_switch,
+            attacker_stats_known=opponent.stats is not None,
+            defender_stats_known=True,
+        )
+        expected_ratio += prob * (dmg / pokemon_switch.max_hp)
 
-    score = active_best_stab - oppnent_best_stab
+    rock_chip = 0.0
+    if (
+        SideCondition.STEALTH_ROCK in battle.side_conditions
+        and pokemon_switch.item != "heavy_duty_boots"
+    ):
+        rock_chip = (1.0 / 8.0) * pokemon_switch.damage_multiplier(PokemonType.ROCK)
+    total_risk = min(1.0, expected_ratio + rock_chip)
 
-    if active.base_stats["spe"] > opponent.base_stats["spe"]:
-        score += 0.1
+    if total_risk <= 0.2:
+        return scoreConfig.SWITCH_SWITCHED_CAN_TANK_EASILY
     else:
-        score -= 0.1
+        return scoreConfig.SWITCH_SWITCHED_CANNOT_TANK_EASILY
 
-    score += 0.4 * (active.current_hp_fraction - opponent.current_hp_fraction)
+
+def calculate_active_pokemon_boost_score(active_pokemon: Pokemon):
+    score = 0.0
+    if active_pokemon is not None and not active_pokemon.fainted:
+        total_boosts = (
+            sum(active_pokemon.boosts.values()) if active_pokemon.boosts else 0
+        )
+        if total_boosts > 0:
+            score -= total_boosts * 15.0
+
     return score
