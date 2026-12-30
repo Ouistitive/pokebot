@@ -8,8 +8,8 @@ class GeneticAlgorithmConfig:
     base_delta: float = 50.0
     base_immigrant_ratio: float = 0.20
 
-    mutation_delta: float = 20.0
-    crossover_mutation_delta: float = 10.0
+    mutation_delta: float = 5.0
+    crossover_mutation_delta: float = 2.5
     elite_ratio: float = 0.15
     mutation_elite_ratio: float = 0.35
     mutation_other_ratio: float = 0.15
@@ -49,4 +49,3 @@ class GeneticAlgorithmConfig:
                 round(cls.total_genomes * cls.base_immigrant_ratio),
             ),
         )
-
