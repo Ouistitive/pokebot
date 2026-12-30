@@ -23,6 +23,10 @@ from players.heuristic.think.scorers.status_scorer import (
     calculate_heal_move_score,
     calculate_status_move_score,
 )
+from players.heuristic.think.scorers.switch_scorer import (
+    calculate_active_pokemon_boost_score,
+    calculate_matchup_score,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -162,30 +166,9 @@ class Deliberator:
         score = scoreConfig.SWITCH_DEFAULT_SCORE
         switching_cost = scoreConfig.SWITCH_COST
 
-        expected_ratio = 0.0
-        for move, prob in opponent_beliefs.threat_distribution(opponent):
-            dmg = calculate_damage(
-                move,
-                opponent,
-                pokemon_switch,
-                attacker_stats_known=opponent.stats is not None,
-                defender_stats_known=True,
-            )
-            expected_ratio += prob * (dmg / pokemon_switch.max_hp)
-
-        # 2. Entry hazard chip on switch-in (Stealth Rock)
-        rock_chip = 0.0
-        if (
-            SideCondition.STEALTH_ROCK in battle.side_conditions
-            and pokemon_switch.item != "heavy_duty_boots"
-        ):
-            rock_chip = (1.0 / 8.0) * pokemon_switch.damage_multiplier(PokemonType.ROCK)
-        total_risk = min(1.0, expected_ratio + rock_chip)
-
-        if total_risk <= 0.2:
-            score += scoreConfig.SWITCH_SWITCHED_CAN_TANK_EASILY
-        else:
-            score += scoreConfig.SWITCH_SWITCHED_CANNOT_TANK_EASILY
+        score += calculate_matchup_score(
+            battle, pokemon_switch, opponent, opponent_beliefs, scoreConfig
+        )
 
         if opponent.current_hp_fraction <= 0.2:
             score += scoreConfig.SWITCH_OPPONENT_LOW_HP
@@ -202,12 +185,7 @@ class Deliberator:
         else:
             score += scoreConfig.SWITCH_SWITCH_HAS_NOT_BETTER_MOVE
 
-        if active_pokemon is not None and not active_pokemon.fainted:
-            total_boosts = (
-                sum(active_pokemon.boosts.values()) if active_pokemon.boosts else 0
-            )
-            if total_boosts > 0:
-                score -= total_boosts * 15.0
+        score += calculate_active_pokemon_boost_score(active_pokemon)
 
         return score
 
@@ -246,4 +224,3 @@ class Deliberator:
             logger.debug(
                 "[%s] %s -> Score : %s", action_info["type"].upper(), name, score
             )
-
