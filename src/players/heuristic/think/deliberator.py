@@ -1,10 +1,9 @@
 import logging
 
 from poke_env import Player
-from poke_env.battle import AbstractBattle, Move, Pokemon, PokemonType, SideCondition
+from poke_env.battle import AbstractBattle, Battle, Move, Pokemon
 
 from config.translator import translate_pokemon_species
-from players.damage import calculate_damage
 from players.heuristic.knowledge.knowledge import Knowledge
 from players.heuristic.knowledge.pokemon_beliefs import PokemonBeliefs
 from players.heuristic.think.configs.scores.switch_scores import SwitchScores
@@ -86,9 +85,11 @@ class Deliberator:
                 return Player.choose_random_singles_move(battle)
 
             scored_actions.sort(key=lambda x: x[0], reverse=True)
-            self._log_evaluated_moves(active_pokemon, opponent_pokemon, scored_actions)
+            self._log_evaluated_moves(
+                active_pokemon, opponent_pokemon, scored_actions, True
+            )
 
-            return scored_actions[0][1]["action"]
+            return self._pick_best_action(scored_actions, self.scores_config.switch)
 
         except Exception as exc:
             logger.warning("Fallback to random move after deliberation error: %s", exc)
@@ -189,7 +190,40 @@ class Deliberator:
 
         return score
 
+    def _pick_best_action(self, scored_actions, switch_scores: SwitchScores):
+        best_move_score, best_move = max(
+            (
+                (move, info["action"])
+                for move, info in scored_actions
+                if info["type"] == "move"
+            ),
+            key=lambda x: x[0],
+            default=(-1e9, None),
+        )
+        best_switch_score, best_switch = max(
+            (
+                (switch, info["action"])
+                for switch, info in scored_actions
+                if info["type"] == "switch"
+            ),
+            key=lambda x: x[0],
+            default=(-1e9, None),
+        )
+
+        if (
+            best_switch is not None
+            and best_switch_score
+            > best_move_score + switch_scores.SWITCH_DECISION_MARGIN
+        ):
+            return best_switch
+        if best_move is not None:
+            return best_move
+        return scored_actions[0][1]["action"]
+
     def _do_default_action(self, battle: AbstractBattle):
+        if not isinstance(battle, Battle):
+            return None
+
         if not battle.available_moves and not battle.available_switches:
             return Player.choose_random_singles_move(battle)
         if battle.opponent_active_pokemon is None:

@@ -10,7 +10,7 @@ class SwitchScores:
         self.SWITCH_OPPONENT_LOW_HP = 0.0
         self.SWITCH_SWITCH_HAS_BETTER_MOVE = 0.0
         self.SWITCH_SWITCH_HAS_NOT_BETTER_MOVE = 0.0
-        
-    
+        self.SWITCH_DECISION_MARGIN = 0.0
+
     def apply_default_config(self):
         apply_section_defaults(self, "switch")

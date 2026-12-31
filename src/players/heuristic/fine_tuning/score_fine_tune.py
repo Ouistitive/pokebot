@@ -4,13 +4,13 @@ from pathlib import Path
 from poke_env import Player, SimpleHeuristicsPlayer
 
 from players.heuristic.fine_tuning.config import GeneticAlgorithmConfig
+from players.heuristic.fine_tuning.evaluate import EvaluationResult, evaluate
 from players.heuristic.fine_tuning.genome import (
     Genome,
     generate_base_genomes,
     generate_next_generation,
 )
 from players.heuristic.fine_tuning.save import save_generation_history
-from players.heuristic.fine_tuning.evaluate import EvaluationResult, evaluate
 from players.heuristic.heuristic import HeuristicPlayer
 from players.heuristic.think.configs.scores_config import (
     default_scores_config,

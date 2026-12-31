@@ -1,16 +1,19 @@
-
 import json
-from pathlib import Path
 import random
+from pathlib import Path
 
 from players.heuristic.think.configs.scores.boost_move_scores import BoostMoveScores
+from players.heuristic.think.configs.scores.defaults import load_default_scores
 from players.heuristic.think.configs.scores.hazard_move_scores import HazardMoveScores
 from players.heuristic.think.configs.scores.heal_move_scores import HealMoveScores
-from players.heuristic.think.configs.scores.offensive_move_scores import OffensiveMoveScores
-from players.heuristic.think.configs.scores.self_switch_move_scores import SelfSwitchMoveScores
+from players.heuristic.think.configs.scores.offensive_move_scores import (
+    OffensiveMoveScores,
+)
+from players.heuristic.think.configs.scores.self_switch_move_scores import (
+    SelfSwitchMoveScores,
+)
 from players.heuristic.think.configs.scores.status_move_scores import StatusMoveScores
 from players.heuristic.think.configs.scores.switch_scores import SwitchScores
-from players.heuristic.think.configs.scores.defaults import load_default_scores
 
 
 class ScoresConfig:
@@ -22,7 +25,6 @@ class ScoresConfig:
         self.self_switch_move = SelfSwitchMoveScores()
         self.status_move = StatusMoveScores()
         self.switch = SwitchScores()
-        
 
     def apply_default_config(self):
         self.boost_move.apply_default_config()
@@ -33,7 +35,6 @@ class ScoresConfig:
         self.status_move.apply_default_config()
         self.switch.apply_default_config()
 
-
     def load_default_config(
         self,
         config_path: str | Path | None = None,
@@ -41,7 +42,6 @@ class ScoresConfig:
     ):
         load_default_scores(config_path, data)
         return self
-
 
     def _sections(self):
         return [
@@ -53,9 +53,14 @@ class ScoresConfig:
             self.status_move,
             self.switch,
         ]
-    
 
-    def mutate_scores(self, delta: float = 15.0, min_val: float = -150.0, max_val: float = 150.0, uniform: bool = False):
+    def mutate_scores(
+        self,
+        delta: float = 15.0,
+        min_val: float = -150.0,
+        max_val: float = 150.0,
+        uniform: bool = False,
+    ):
         for section in self._sections():
             for attr, val in vars(section).items():
                 if uniform:
@@ -64,7 +69,6 @@ class ScoresConfig:
                     new_val = val + random.uniform(-delta, delta)
                     new_val = max(min_val, min(max_val, new_val))
                 setattr(section, attr, round(new_val, 2))
-
 
     def flatten_config(self) -> list[tuple[str, str, float]]:
         genes = []
@@ -115,3 +119,4 @@ def rebuild_config(genes: list[tuple[str, str, float]]) -> ScoresConfig:
         setattr(getattr(cfg, sec_name), attr, round(val, 2))
 
     return cfg
+
