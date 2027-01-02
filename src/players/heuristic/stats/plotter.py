@@ -1,7 +1,7 @@
-
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -55,7 +55,9 @@ def plot_generations(generations: list[list[float]], output_path: Path):
     print(f"Saved plot to {output_path}")
 
 
-def plot_best_genomes(generations: list[dict], output_path: Path, displayed_generations: list[int]=[]):
+def plot_best_genomes(
+    generations: list[dict], output_path: Path, displayed_generations: list[int] = []
+):
     genomes = []
     for generation in generations:
         if generation["generation"] in displayed_generations:
@@ -66,7 +68,7 @@ def plot_best_genomes(generations: list[dict], output_path: Path, displayed_gene
             }
             best_genomes["generation"] = generation["generation"]
             genomes.append(best_genomes)
-    
+
     score_names = sorted({name for genome in genomes for name in genome})
     x = np.arange(len(score_names))
 
@@ -110,7 +112,9 @@ def _flatten_best_genome(entry: dict) -> dict[str, float]:
     genome: dict[str, float] = {}
     sections = entry["best_genome_dict"]
     ordered_sections = [section for section in SECTION_ORDER if section in sections]
-    ordered_sections.extend(section for section in sections if section not in SECTION_ORDER)
+    ordered_sections.extend(
+        section for section in sections if section not in SECTION_ORDER
+    )
 
     for section in ordered_sections:
         for name, value in sections[section].items():
@@ -139,12 +143,22 @@ def plot_population_progress(history: list[dict], output_path: Path):
     ax_distribution, _ = axes[0]
     _, ax_diversity = axes[1]
 
-    parts = ax_distribution.violinplot(values, positions=x, widths=0.85, showmedians=True)
+    parts = ax_distribution.violinplot(
+        values, positions=x, widths=0.85, showmedians=True
+    )
     for body in parts["bodies"]:
         body.set_alpha(0.55)
-    ax_distribution.plot(x, cumulative_best, color="tab:red", linewidth=2.5, label="best-so-far")
     ax_distribution.plot(
-        x, best, linestyle="none", marker="o", markersize=4, color="tab:orange", label="best of generation"
+        x, cumulative_best, color="tab:red", linewidth=2.5, label="best-so-far"
+    )
+    ax_distribution.plot(
+        x,
+        best,
+        linestyle="none",
+        marker="o",
+        markersize=4,
+        color="tab:orange",
+        label="best of generation",
     )
     ax_distribution.set_title("Population distribution")
     ax_distribution.set_xlabel("Generation")
@@ -154,8 +168,12 @@ def plot_population_progress(history: list[dict], output_path: Path):
     ax_distribution.grid(True, alpha=0.3)
     ax_distribution.legend(fontsize=8)
 
-    ax_diversity.fill_between(x, low, high, color="tab:purple", alpha=0.10, label="min-max")
-    ax_diversity.fill_between(x, q25, q75, color="tab:purple", alpha=0.30, label="Q25-Q75")
+    ax_diversity.fill_between(
+        x, low, high, color="tab:purple", alpha=0.10, label="min-max"
+    )
+    ax_diversity.fill_between(
+        x, q25, q75, color="tab:purple", alpha=0.30, label="Q25-Q75"
+    )
     ax_diversity.plot(x, median, color="tab:purple", linewidth=2.0, label="median")
     ax_diversity.set_title("Population diversity")
     ax_diversity.set_xlabel("Generation")
@@ -165,7 +183,9 @@ def plot_population_progress(history: list[dict], output_path: Path):
     ax_diversity.grid(True, alpha=0.3)
     ax_diversity.legend(fontsize=8)
 
-    fig.suptitle("Genetic algorithm population and progress (weighted winrate)", fontsize=14)
+    fig.suptitle(
+        "Genetic algorithm population and progress (weighted winrate)", fontsize=14
+    )
     fig.tight_layout(rect=(0, 0, 1, 0.97))
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -187,7 +207,9 @@ def plot_genome_evolution(history: list[dict], output_path: Path):
                 seen.add(key)
                 keys.append(key)
 
-    matrix = np.array([[genome.get(key, np.nan) for genome in genomes] for key in keys], dtype=float)
+    matrix = np.array(
+        [[genome.get(key, np.nan) for genome in genomes] for key in keys], dtype=float
+    )
     generations = [entry["generation"] for entry in history]
     x = np.arange(len(history))
 
@@ -256,4 +278,3 @@ def plot_genome_evolution(history: list[dict], output_path: Path):
     fig.savefig(output_path, dpi=150)
     plt.close(fig)
     print(f"Saved plot to {output_path}")
-

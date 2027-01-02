@@ -8,6 +8,5 @@ class StatusMoveScores:
         self.STATUS_MOVE_OPPONENT_HIGH_HP = 0.0
         self.STATUS_MOVE_OPPONENT_NO_STATUS = 0.0
 
-
     def apply_default_config(self):
         apply_section_defaults(self, "status_move")

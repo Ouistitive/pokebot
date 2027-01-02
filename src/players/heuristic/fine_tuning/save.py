@@ -1,7 +1,6 @@
-
-from datetime import datetime, timezone
 import json
 import os
+from datetime import UTC, datetime
 from pathlib import Path
 
 from players.heuristic.fine_tuning.genome import Genome
@@ -27,7 +26,7 @@ def save_generation_history(
 
     summary_entry = {
         "generation": generation,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "best_winrate": best_winrate,
         "best_winrate_history": best_winrate_history,
         "ranked_winrate": ranked_winrate,

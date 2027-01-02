@@ -12,6 +12,6 @@ class HazardMoveScores:
         self.HAZARD_MOVE_SPIKE_0 = 0.0
         self.HAZARD_MOVE_SPIKE_1 = 0.0
         self.HAZARD_MOVE_SPIKE_2 = 0.0
-    
+
     def apply_default_config(self):
         apply_section_defaults(self, "hazard_move")

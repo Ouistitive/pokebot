@@ -8,6 +8,5 @@ class HealMoveScores:
         self.HEAL_MOVE_ACTIVE_HAS_ABOVE_HALF_HP = -0.0
         self.HEAL_MOVE_ACTIVE_IS_QUICKER = 0.0
 
-
     def apply_default_config(self):
         apply_section_defaults(self, "heal_move")

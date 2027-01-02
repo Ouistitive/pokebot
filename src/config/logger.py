@@ -1,5 +1,3 @@
-
-
 import logging
 
 
@@ -10,7 +8,7 @@ def set_logging(args):
         level=logging.WARNING,
         format="%(name)s %(message)s",
     )
-    
+
     logging.getLogger("players.heuristic").setLevel(
         logging.DEBUG if args.verbose else logging.WARNING
     )

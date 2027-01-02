@@ -27,3 +27,9 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/config", "src/players"]
+
+[tool.ruff]
+extend-exclude = ["vendor"]
+
+[tool.pyright]
+exclude = ["**/node_modules", "**/__pycache__", "**/.*", "mon_dossier"]

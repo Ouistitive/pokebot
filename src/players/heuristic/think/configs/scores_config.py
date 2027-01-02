@@ -119,4 +119,3 @@ def rebuild_config(genes: list[tuple[str, str, float]]) -> ScoresConfig:
         setattr(getattr(cfg, sec_name), attr, round(val, 2))
 
     return cfg
-

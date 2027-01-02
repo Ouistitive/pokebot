@@ -1,5 +1,3 @@
-
-
 import random
 
 from poke_env import Player
@@ -16,8 +14,4 @@ async def run_finetune():
     random.seed(SEED)
     Player.DEFAULT_CHOICE_CHANCE = 0
 
-    await fine_tune_scores(
-        N_BATTLE, 
-        BATTLE_FORMAT, 
-        MAX_CONCURRENT_BATTLE
-    )
+    await fine_tune_scores(N_BATTLE, BATTLE_FORMAT, MAX_CONCURRENT_BATTLE)

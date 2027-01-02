@@ -11,6 +11,5 @@ class BoostMoveScores:
         self.BOOST_MOVE_DEFENSIVE_ACTIVE_HAS_HIGH_HP = 0.0
         self.BOOST_MOVE_DEFENSIVE_ACTIVE_HAS_LOW_HP = 0.0
 
-
     def apply_default_config(self):
         apply_section_defaults(self, "boost_move")

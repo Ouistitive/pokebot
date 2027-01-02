@@ -126,4 +126,3 @@ def _append_metrics_from_results(
         winrates[result.opponent_name].append(result.win_rate_percent)
         total_times[result.opponent_name].append(result.total_time_sec)
         time_per_battles[result.opponent_name].append(result.time_per_battle_sec)
-

@@ -61,4 +61,3 @@ def calculate_entry_hazard_score(
             score += scoreConfig.HAZARD_MOVE_SPIKE_0
 
     return score
-

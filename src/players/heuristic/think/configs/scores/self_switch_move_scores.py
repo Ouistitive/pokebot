@@ -9,6 +9,5 @@ class SelfSwitchMoveScores:
         self.SELF_SWITCH_BEST_MOVE_SCORE_LOW = 0.0
         self.SELF_SWITCH_OPPONENT_IS_DEFENSIVE = 0.0
 
-
     def apply_default_config(self):
         apply_section_defaults(self, "self_switch_move")

@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-
 DEFAULT_SCORES: dict[str, dict[str, float]] = {}
 
 _DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent.parent / "scores_config.json"
@@ -33,9 +32,13 @@ def apply_section_defaults(section: object, section_name: str) -> None:
     unknown = expected - current
     missing = current - expected
     if unknown:
-        raise AttributeError(f"Unknown default score(s) for '{section_name}': {sorted(unknown)}")
+        raise AttributeError(
+            f"Unknown default score(s) for '{section_name}': {sorted(unknown)}"
+        )
     if missing:
-        raise KeyError(f"Missing default score(s) for '{section_name}': {sorted(missing)}")
+        raise KeyError(
+            f"Missing default score(s) for '{section_name}': {sorted(missing)}"
+        )
 
     for name, value in defaults.items():
         setattr(section, name, value)

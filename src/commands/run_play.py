@@ -18,4 +18,3 @@ async def run_play():
 
     await a.ps_client.stop_listening()
     await b.ps_client.stop_listening()
-

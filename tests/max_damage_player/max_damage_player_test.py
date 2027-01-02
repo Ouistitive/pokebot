@@ -12,8 +12,10 @@ async def test_max_damage_player_vs_heuristics():
 
     try:
         a = MaxDamagePlayer(battle_format="gen9randombattle", max_concurrent_battles=10)
-        b = SimpleHeuristicsPlayer(battle_format="gen9randombattle", max_concurrent_battles=10)
-        
+        b = SimpleHeuristicsPlayer(
+            battle_format="gen9randombattle", max_concurrent_battles=10
+        )
+
         await a.battle_against(b, n_battles=100)
         print(f"Player `a` won {a.n_won_battles}/100")
 
